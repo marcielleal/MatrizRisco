@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matriz de Risco</title>
+<meta name="claude:search" content="Jogo de cartas e gestão sobre matriz energética, clima e risco, para 2 a 5 jogadores no mesmo aparelho ou contra o computador. Cada jogador governa uma região do Brasil, compra usinas, eficiência e apólices de seguro, enfrenta cartas de evento, acompanha o crescimento da demanda e tenta não estourar o termômetro climático compartilhado. Tem três versões de regras, um livro de regras ilustrado para a versão escolhida e salva a partida no navegador. Parece um jogo de tabuleiro educativo com painéis coloridos, cartas de usina e um termômetro em faixas verde, amarela, laranja e vermelha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: classroom board game, bright, clear, readable from across a desk
+   IDEA the printed kit itself: shared board with climate thermometer, coloured state panels, usina and event cards
+   PICTURE the live table: thermometer track across the top, the active state's panel with its cards, the other states beside it
+   COLOUR white paper, kit blue #1f63ad band, kit orange for focus, one colour per state and per energy source
+   TYPE Archivo 800 display + Archivo text
+   LAYOUT laptop: board strip full width, stage left and state column right; phone: board, stage, states stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121418);--ink:light-dark(#1b1d21,#eceef1);--mut:light-dark(#5b616a,#a3aab3);--line:light-dark(#d8dbe0,#2e333a);--soft:light-dark(#f2f3f5,#1a1d22);--card:light-dark(#ffffff,#1c2026);--blue:#1f63ad;--bluet:light-dark(#1f63ad,#86b6ee);--orange:#e07b1f;--red:#c63b32;--okt:light-dark(#23733e,#73d293);--badt:light-dark(#b3261e,#ff8f85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,h4{line-height:1.1;letter-spacing:-.01em;margin:0}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
+.top{background:var(--blue);color:#fff;padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.brand{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.brand h1{font-size:26px;font-weight:800}
+.brand span{color:#ffd7a8;font-weight:600}
+@media(max-width:1440px){body.ingame .brand span{display:none}}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1 1 auto}
+.rnd{font-weight:800;white-space:nowrap}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.steps span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:14px;white-space:nowrap}
+.steps span i{font-style:normal;font-weight:800;margin-right:5px}
+.steps span.on{background:#fff;color:var(--blue);font-weight:800}
+.steps span.done{opacity:.55}
+#tmr{display:flex;align-items:center;gap:8px;background:#fff;color:var(--blue);border-radius:999px;padding:4px 12px;font-weight:800;font-variant-numeric:tabular-nums;min-height:34px}
+#tmr[hidden]{display:none}
+#tmr i{width:64px;height:6px;border-radius:3px;background:#dbe6f3;overflow:hidden;display:block}
+#tmr i b{display:block;height:100%;background:var(--blue)}
+#tmr.late{background:#ffdcd7;color:#a3221a}
+.tbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.askt{font-weight:700}
+.tb{background:transparent;border:1.5px solid rgba(255,255,255,.7);color:#fff;border-radius:9px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
+.tb:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.tb.solid{background:#fff;color:#1b1d21;border-color:#fff}
+.tb.solid:hover:not(:disabled){background:#e9eef5}
+.tb:disabled{opacity:.45;cursor:not-allowed}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover:not(:disabled){background:#174f8c;border-color:#174f8c}
+.btn:disabled,.sbtn:disabled{opacity:.42;cursor:not-allowed}
+input,select{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);color:var(--ink)}
+input[type=number]{width:5.2em;text-align:right}
+.board{background:var(--soft);border-bottom:1px solid var(--line);padding:14px max(3vw,16px) 16px}
+.thead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-bottom:8px}
+.thead h2{font-size:18px;font-weight:800}
+.thead p{margin:0}
+.tv{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.tadd{color:var(--mut)}
+.tl{color:var(--mut);font-size:14px;margin-left:auto!important}
+.track{display:flex;gap:2px}
+.cell{flex:1 1 0;height:36px;border-radius:4px;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mut);background:color-mix(in srgb,var(--z) 26%,var(--bg));overflow:hidden}
+.z0{--z:#8fd08f}.z1{--z:#f2d65c}.z2{--z:#f4a95e}.z3{--z:#ec7d72}
+.cell.past{background:var(--z);color:#1b1d21}
+.cell.cur{background:var(--red);color:#fff;font-weight:800}
+.cell.ghost{background:repeating-linear-gradient(135deg,var(--z) 0 4px,color-mix(in srgb,var(--z) 30%,var(--bg)) 4px 8px);color:var(--ink)}
+.cell.lim{box-shadow:inset 0 0 0 3px var(--red)}
+@media(max-width:900px){.cell.minor{color:transparent}}
+.deck{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px}
+.dk{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--c);color:#fff;white-space:nowrap}
+.dk.out{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.binfo{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto;color:var(--mut)}
+.binfo b{color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;max-width:1440px;margin:0 auto;padding:20px max(3vw,16px) 40px}
+.states{display:grid;gap:12px;align-content:start}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}.states{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+.turnbar{background:var(--c);color:#fff;border-radius:14px 14px 0 0;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.turnbar h2{font-size:26px;font-weight:800}
+.turnbar .sub{font-size:15px;flex:1 1 200px}
+.ta{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.panel{border:2px solid var(--c);border-top:0;border-radius:0 0 14px 14px;padding:16px 18px 20px;background:var(--card)}
+.panel h3{font-size:17px;font-weight:800;margin:22px 0 10px}
+.panel h3.first{margin-top:4px}
+.hint{margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:10px;padding:8px 12px}
+.stat small{display:block;color:var(--mut);font-size:13px}
+.stat b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.stat b .ic{width:22px;height:22px}
+.stat.warn b{color:var(--badt)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{min-height:150px;border-radius:10px;display:flex}
+.slot.empty{border:2px dashed var(--line);align-items:center;justify-content:center;color:var(--mut);font-size:14px;text-align:center;padding:8px}
+.slot.sel .pc{box-shadow:0 0 0 3px var(--orange)}
+.pc{flex:1;border:2px solid var(--c);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.pc h4{background:var(--c);color:var(--tc,#fff);padding:6px 10px;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.pc .bd{padding:8px 10px;display:grid;gap:5px;font-size:14px;align-content:start;flex:1}
+.row{display:flex;align-items:center;gap:6px}
+.row span{flex:1}
+.row b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sbtn{min-height:44px;border-radius:8px;border:1.5px solid var(--c);background:transparent;padding:4px 8px;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px}
+.sbtn:hover:not(:disabled){background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.okline{font-size:13px;color:var(--okt);font-weight:700;display:flex;gap:4px;align-items:center}
+.effrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.eslot{border:2px dashed var(--line);border-radius:10px;padding:10px;color:var(--mut);font-size:14px;text-align:center}
+.eslot.on{border:2px solid #4f8a2b;background:#4f8a2b;color:#fff;font-weight:700}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.card{border:2px solid var(--c);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.card header{background:var(--c);color:var(--tc,#fff);padding:8px 10px}
+.card header b{display:block;font-size:15px;font-weight:800;line-height:1.15}
+.card header small{font-size:13px}
+.card .bd{padding:8px 10px;display:grid;gap:3px;font-size:14px;flex:1;align-content:start}
+.card s{color:var(--mut);font-weight:400;margin-right:4px}
+.card .btn{margin:0 10px 10px}
+.note{font-size:13px;color:var(--mut);margin:4px 0 0;line-height:1.35}
+.big{font-size:22px;font-weight:800;color:#4f8a2b;margin:6px 0 0}
+.why{font-size:13px;color:var(--mut);margin:-4px 10px 10px;line-height:1.3}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.tbl th{font-size:13px;color:var(--mut);font-weight:600;text-align:right;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tr.win td{background:color-mix(in srgb,#2f8f4e 13%,var(--card))}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
+.pos{color:var(--okt);font-weight:700}
+.neg,.bad{color:var(--badt);font-weight:700}
+.evgrid{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:720px){.evgrid{grid-template-columns:minmax(0,1fr)}}
+.flip{perspective:1200px}
+.inner{display:grid;transition:transform .75s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.inner>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.inner>.evc{transform:rotateY(180deg)}
+.flip.shown .inner{transform:rotateY(180deg)}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}}
+.back{border-radius:14px;min-height:330px;background:repeating-linear-gradient(45deg,#1f63ad 0 14px,#2a72c0 14px 28px);display:grid;place-items:center;color:#fff;text-align:center;border:8px solid #fff;box-shadow:0 0 0 2px var(--blue)}
+.back b{font-size:28px;font-weight:800;display:block;background:#1f63ad;padding:4px 10px;border-radius:6px}
+.back span{display:inline-block;margin-top:8px;background:var(--orange);padding:2px 12px;border-radius:999px;font-weight:700}
+.evc{border:2px solid var(--c);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;min-height:330px}
+.evc header{background:var(--c);color:#fff;padding:12px 16px}
+.evc header small{display:block;font-size:13px}
+.evc header b{font-size:25px;font-weight:800;line-height:1.1}
+.evc p{padding:14px 16px;margin:0;font-size:17px;flex:1}
+.seg{margin:0 12px 12px;border-radius:10px;padding:10px 12px;font-size:14px}
+.seg b{display:block}
+.seg.yes{background:color-mix(in srgb,#2f8f4e 14%,var(--card))}
+.seg.yes b{color:var(--okt)}
+.seg.no{background:color-mix(in srgb,#c63b32 14%,var(--card))}
+.seg.no b{color:var(--badt)}
+.evc.sm{min-height:0}
+.evc.sm header b{font-size:18px}
+.evc.sm p{font-size:15px;padding:10px 12px}
+.evc.pick{box-shadow:0 0 0 4px var(--orange)}
+.fcc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.fcc{grid-template-columns:minmax(0,1fr)}}
+.fc{margin-bottom:16px;border-radius:14px;background:var(--soft);padding:14px}
+.fc h3{font-size:17px;font-weight:800}
+.fc p{margin:4px 0 10px;font-size:15px}
+.hits{list-style:none;padding:0;margin:10px 0 16px}
+.hits li{padding:6px 0;border-bottom:1px solid var(--line)}
+.deal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.deal fieldset{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 12px;display:grid;gap:8px;margin:0}
+.deal legend{font-weight:700;padding:0 4px}
+.deal label,.frow label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.deal select{width:100%}
+.dealgo{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.err{color:var(--badt);font-weight:700;margin:0}
+@media(max-width:560px){.deal{grid-template-columns:minmax(0,1fr)}}
+.trades{list-style:none;padding:0;margin:12px 0 0;font-size:15px}
+.trades li{padding:6px 0;border-bottom:1px solid var(--line)}
+.fund{margin-top:20px;background:var(--soft);border-radius:12px;padding:14px}
+.fund h3{margin:0 0 4px}
+.fund p{margin:0 0 10px;font-size:15px}
+.frow,.fbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alarm{background:var(--red);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:17px}
+.alarm b{font-size:22px;display:block}
+.tmove{font-size:18px;margin:14px 0 0}
+.tmove b{font-size:24px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.sp{border:2px solid var(--c);border-radius:12px;overflow:hidden;background:var(--card)}
+.sp.turn{box-shadow:0 0 0 3px var(--orange)}
+.sp header{background:var(--c);color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.sp header b{font-size:17px;font-weight:800}
+.sp header span{font-size:14px}
+.sp header em{margin-left:auto;font-style:normal;font-size:13px;background:#fff;color:#1b1d21;border-radius:999px;padding:1px 8px;font-weight:700}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:10px 12px 6px}
+.n .ic:empty{display:inline-block}
+.n{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.n small{color:var(--mut);font-size:13px}
+.n b{font-size:17px;font-variant-numeric:tabular-nums;margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:4px 12px 10px}
+.chip{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--c);color:var(--tc,#fff);display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
+.chip .ic{width:14px;height:14px}
+.chip.eff{--c:#4f8a2b}
+.none{font-size:13px;color:var(--mut)}
+.sp footer{border-top:1px solid var(--line);padding:6px 12px;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.log{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+.log summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.log ol{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;font-size:14px}
+.log li{padding:4px 0;border-bottom:1px solid var(--line)}
+.log li span{color:var(--mut);margin-right:8px;font-variant-numeric:tabular-nums}
+/* tela inicial: feita para PC; cinco lugares fixos, então o cartão não muda de tamanho com o número de jogadores */
+.setup{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 0;display:flex;flex-direction:column;gap:18px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:16px 56px;align-items:start;min-height:135px}
+.lead h2{font-size:32px;font-weight:800;color:var(--bluet)}
+.lead p{margin:6px 0 0;max-width:72ch;font-size:15px;line-height:1.45}
+.ctl{display:grid;grid-template-columns:236px 424px;gap:16px 36px}
+.cg{display:grid;gap:7px;align-content:start;justify-items:start}
+.cg>span{font-weight:700}
+.cg small{color:var(--mut);font-size:13px;line-height:1.35}
+.nw{white-space:nowrap}
+.segm{display:flex;width:100%;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.segm button{flex:1 1 auto;min-height:42px;padding:0 10px;border:0;background:var(--card);font-weight:700;cursor:pointer;font-size:17px;line-height:1.15}
+.segm button+button{border-left:1.5px solid var(--line)}
+.segm button.on{background:var(--blue);color:#fff}
+.segm.wide button{font-size:15px}
+.seats{--alt:468px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.seat,.vago{border-radius:14px;min-height:var(--alt)}
+.seat{border:1.5px solid var(--line);overflow:hidden;background:var(--card);display:flex;flex-direction:column;font-size:14px;line-height:1.4}
+.seat>:not(header){margin:12px 14px 0}
+.seat header{position:relative;background:var(--c);color:#fff;padding:8px 14px 5px}
+.seat header label{display:block;font-size:13px;line-height:1.25}
+.seat header select{display:block;-webkit-appearance:none;appearance:none;width:calc(100% + 12px);margin:0 -6px;min-height:34px;padding:0 30px 0 6px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:22px;font-weight:800;line-height:1.2;cursor:pointer}
+.seat header::after{content:'';position:absolute;right:18px;bottom:19px;width:8px;height:8px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
+.seat header select:hover{background:rgba(255,255,255,.16)}
+.seat header option{background:#fff;color:#1b1d21;font-size:16px;font-weight:400}
+.seat>.desc{font-style:italic;color:var(--mut);min-height:4.2em}
+.fig3{display:flex;justify-content:space-between;border-block:1px solid var(--line);padding:9px 0 8px}
+.fig3 small{display:block;font-size:13px;line-height:1.3;color:var(--mut)}
+.fig3 b{font-size:20px;line-height:1.25;font-weight:800;display:flex;align-items:center;gap:2px;min-height:26px}
+.fig3 .pop .ic{width:16px;height:16px;color:var(--ink)}
+.adv>span{display:block}
+.adv>span+span{margin-top:6px}
+.seat>.who{display:grid;gap:8px;margin:auto 14px 14px;padding-top:12px}
+.nm{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:13px;color:var(--mut);cursor:text}
+.nm input{flex:1 1 auto;width:100%;min-height:39px;border:0;border-radius:0;padding:0;background:none;text-overflow:ellipsis}
+.nm input:focus-visible{outline:0}
+.nm:focus-within{outline:3px solid var(--orange);outline-offset:1px}
+.seg2{display:grid;grid-template-columns:2fr 3fr;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2 button{min-height:39px;padding:0 4px;border:0;background:var(--card);cursor:pointer;font-weight:700;font-size:15px}
+.seg2 button.on{background:var(--c);color:#fff}
+.vago{border:1.5px dashed var(--line);background:none;color:var(--mut);font-weight:600;cursor:pointer}
+.vago:hover{border-color:var(--mut);color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 28px}
+.opt{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.opt input{width:22px;height:22px;min-height:0;accent-color:var(--blue);margin:0;flex:none}
+.opt b{display:block;font-size:16px;line-height:22px;margin-bottom:2px;color:var(--ink)}
+.opt span{font-size:14px;line-height:1.4;color:var(--mut)}
+.go{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.go .btn.pri{font-size:18px;padding:11px 30px}
+.fine{font-size:13px;color:var(--mut);margin-top:16px}
+.setup>.fine{margin:-12px 0 24px}
+@media(max-width:1259px){.lead{grid-template-columns:minmax(0,1fr)}.seats{grid-template-columns:repeat(auto-fill,minmax(min(236px,100%),1fr))}.vago{display:none}}
+@media(max-width:900px){.opts{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr)}.go{position:static}}
+.end{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 48px}
+.verdict{border-radius:14px;padding:20px 22px;color:#fff;background:var(--vc)}
+.verdict h2{font-size:clamp(30px,4.5vw,48px);font-weight:800;text-wrap:balance}
+.verdict p{margin:6px 0 0;font-size:17px}
+.verdict.win{--vc:#2f8f4e}.verdict.lose{--vc:#c63b32}.verdict.crisis{--vc:#9a6b12}
+.endgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;margin-top:22px}
+@media(max-width:860px){.endgrid{grid-template-columns:minmax(0,1fr)}}
+.endgrid h3,.debrief h3{font-size:19px;font-weight:800;margin-bottom:10px}
+.hb{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.hb i{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;display:block}
+.hb i b{display:block;height:100%;background:var(--z)}
+.hb span:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.facts{margin:14px 0 0;padding-left:1.2em;font-size:15px}
+.facts li{margin:4px 0}
+.debrief{margin-top:26px;background:var(--soft);border-radius:14px;padding:18px 22px}
+.debrief ol{padding-left:1.3em;margin:0}
+.debrief li,.debrief p{margin:8px 0;max-width:80ch}
+.svd{display:inline-flex;align-items:center;gap:6px}
+.svd i{width:9px;height:9px;border-radius:50%;background:#2f8f4e;display:block}
+.svd.off{color:var(--red);font-weight:700}.svd.off i{background:var(--red)}
+.restored{border:1.5px solid var(--blue);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.rec{border-top:1px solid var(--line);padding:0 12px 8px}
+.rec summary{cursor:pointer;font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center}
+.tbl.mini{font-size:13px}.tbl.mini th,.tbl.mini td{padding:4px 5px}
+.end-rec{margin-top:22px;padding:0}
+.end-rec summary{font-size:17px}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px 24px}
+.recs h4{display:flex;align-items:center;gap:6px;font-size:16px;margin:6px 0 2px}
+.grow{color:var(--okt);font-weight:600}
+/* livro de regras */
+:root{--fgb:light-dark(#eaf2fb,#172230);--sk1:light-dark(#bfe0fa,#14263c);--sk2:light-dark(#fff1d6,#2b3550);--hl1:light-dark(#a9d3a0,#2a4a3a);--hl2:light-dark(#86bd78,#203c2e);--ex:#c8691b}
+dialog{max-width:min(1080px,calc(100vw - 24px));width:100%;border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(10,14,20,.55)}
+#rules[open]{display:flex;flex-direction:column;overflow:hidden;height:calc(100dvh - 24px)}
+.dh{flex:none;background:var(--blue);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.dh h2{font-size:22px;font-weight:800}
+.dh p{margin:0;font-size:15px;flex:1 1 auto}
+.dh p b{background:#fff;color:var(--blue);border-radius:999px;padding:3px 12px;margin-right:8px;white-space:nowrap}
+.rn{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px clamp(12px,2vw,24px);background:var(--soft);border-bottom:1px solid var(--line)}
+.rn button{flex:none;border:0;background:transparent;border-radius:999px;min-height:44px;padding:0 14px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.rn button:hover{background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.rn button.on{background:var(--blue);color:#fff}
+#rules-b{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:0 clamp(16px,3vw,32px) 48px;overscroll-behavior:contain;position:relative}
+#rules-b>section{padding-top:36px}
+#rules-b h3{font-size:clamp(24px,3vw,30px);font-weight:800;color:var(--bluet);margin:0 0 6px;text-wrap:balance}
+#rules-b h4{font-size:18px;font-weight:800;margin:0}
+#rules-b p{margin:8px 0 0;max-width:70ch}
+#rules-b>section>.sub{margin:0 0 16px;color:var(--mut)}
+.hero{display:block;width:calc(100% + 2*clamp(16px,3vw,32px));margin:0 calc(-1*clamp(16px,3vw,32px));height:clamp(150px,23vw,235px)}
+#rules-b>.r-obj{padding-top:18px}
+#rules-b>.r-obj>h3{font-size:clamp(28px,4vw,40px);color:var(--ink);max-width:22ch}
+.dw{display:block;width:100%;height:auto;background:color-mix(in srgb,var(--c,#1f63ad) 15%,var(--card))}
+.ar{width:38px;height:24px;flex:none;color:var(--bluet)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.bx{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.bx>.fg{border-radius:0;margin:0;min-height:148px}
+.bx>div:last-child{padding:12px 16px 16px}
+.fg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 16px;background:var(--fgb);border-radius:14px;padding:18px 14px;margin-top:12px}
+.fg .ic{width:26px;height:26px;vertical-align:-6px}
+.pairs{display:grid;grid-template-columns:repeat(7,30px);gap:6px 4px;justify-items:center}
+.pairs .ic{width:28px;height:28px}
+.pairs .ic.gap{border:2px dashed var(--red);border-radius:6px}
+.lab{font-size:14px;font-weight:700}
+.tmb{width:100%;max-width:280px;display:grid;gap:6px;font-size:14px;font-weight:700}
+.tmb>i{display:flex;height:34px;border-radius:17px;overflow:hidden;border:2px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.tmb>i>b{background:var(--z)}
+.tmb>span{display:flex;justify-content:space-between}
+.tmb .red{color:var(--badt)}
+.eq{display:grid;grid-template-columns:auto auto;gap:6px 14px;align-items:center;font-size:17px}
+.eq b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq span{justify-self:end;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:18px 0 0;padding:0;list-style:none}
+.keys li{display:grid;justify-items:center;text-align:center;gap:4px;font-size:14px;line-height:1.35;align-content:start}
+.keys .ic{width:40px;height:40px}
+.keys b{font-size:15px}
+.stcs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin-top:12px}
+.stc{border:2px solid var(--c);border-radius:12px;overflow:hidden;background:var(--card)}
+.stc>b{display:block;background:var(--c);color:#fff;padding:6px 12px;font-size:17px;font-weight:800}
+.stc>div{display:flex;justify-content:space-between;gap:4px;padding:8px 12px 4px;font-size:19px;font-weight:800;white-space:nowrap}
+.stc .ic{width:24px;height:24px;vertical-align:-5px}
+.stc .pop .ic{width:17px;height:17px;vertical-align:-2px}
+.stc>p{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;margin:4px 0 0!important;padding:0 10px 10px;font-size:14px;line-height:1.3}
+.stc .dw{border-radius:8px}
+.leg{font-size:14px;color:var(--mut)}
+.leg .ic{width:20px;height:20px;vertical-align:-5px}
+.leg span{display:inline-block;margin-right:16px}
+.mc{position:relative;display:inline-grid;width:108px;border:2px solid var(--c);border-radius:10px;overflow:hidden;background:var(--card);flex:none;align-content:start}
+.mc>b{background:var(--c);color:var(--tc,#fff);font-size:13px;padding:3px 6px;line-height:1.3;white-space:nowrap;letter-spacing:-.025em}
+.mc>em{font-style:normal;font-weight:800;font-size:18px;display:flex;gap:5px;align-items:center;justify-content:center;padding:3px 0}
+.mc>em .ic{width:21px;height:21px}
+.mc.off .dw{filter:grayscale(1);opacity:.42}
+.mc .sh{position:absolute;right:3px;top:29px;width:34px;height:34px}
+.mc.void{border:2px dashed var(--mut);background:transparent;min-height:108px;place-items:center;align-content:center;color:var(--mut);font-size:13px;text-align:center}
+.evb{width:108px;height:128px;border-radius:10px;border:5px solid #fff;box-shadow:0 0 0 2px var(--blue);background:repeating-linear-gradient(45deg,#1f63ad 0 10px,#2a72c0 10px 20px);display:grid;place-items:center;flex:none}
+.evb b{background:var(--orange);color:#fff;font-size:14px;border-radius:999px;padding:2px 10px}
+.grp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.out{display:grid;gap:12px}
+.out>div{display:grid;grid-template-columns:108px minmax(0,190px);gap:12px;align-items:center;font-size:15px;line-height:1.35}
+.out b{display:block}
+.pst{display:grid;justify-items:center;gap:4px;width:150px;border-radius:12px;background:var(--c);color:#fff;padding:8px;font-weight:800;font-size:15px;flex:none;text-align:center}
+.pst .dw{border-radius:8px;background:#ffffffe0}
+.swp{display:grid;gap:14px;justify-items:center}
+.swp span{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.swp .ar.rev{transform:scaleX(-1)}
+.yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.yn div{border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--c) 13%,var(--card));display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.yn .ic{width:30px;height:30px}
+.loop{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:0;margin:14px 0 0}
+.loop button{width:100%;height:100%;border:2px solid var(--blue);border-radius:12px;background:var(--card);padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left}
+.loop button:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
+.loop span{padding:6px 10px 8px;font-weight:800;font-size:15px;display:flex;gap:7px;align-items:center}
+.loop i,.rs>header i{font-style:normal;background:var(--blue);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
+.loop i{width:24px;height:24px;font-size:14px}
+.loop .now button{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange)}
+.rs{margin-top:26px;padding-top:22px;border-top:1.5px solid var(--line);scroll-margin-top:8px}
+.rs>header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.rs>header i{width:42px;height:42px;font-size:22px}
+.rs>header h4{font-size:24px!important}
+.rs>header span{color:var(--mut);font-size:15px}
+.rs>header em{font-style:normal;background:var(--orange);color:#1b1d21;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:800}
+.exs{margin-top:12px;border-radius:14px;background:color-mix(in srgb,var(--ex) 12%,var(--card));padding:12px 16px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:center}
+.exs h5{grid-column:1/-1;margin:0;font-size:15px;font-weight:800;color:light-dark(#97480a,#f3ab6c)}
+.exc{display:flex;gap:8px;flex-wrap:wrap}
+.exs .mc{width:92px}
+.exs p{margin:0!important}
+.cts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ct{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap;border:2px solid transparent}
+.ct.ch{border-color:var(--ex)}
+.ct b{font-size:17px;font-variant-numeric:tabular-nums}
+.ct .ic{width:20px;height:20px}
+.gro{display:grid;grid-template-columns:minmax(6.600em,max-content) repeat(var(--r),minmax(0,64px));gap:5px;align-items:center;font-size:15px;font-weight:700}
+.gro span{display:grid;place-items:center;height:36px;border-radius:8px;background:var(--card);font-variant-numeric:tabular-nums}
+.gro .up{background:var(--orange);color:#1b1d21;font-size:17px;font-weight:800}
+.gro small{text-align:center;font-size:13px;font-weight:600}
+.pick{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:14px;margin-top:12px}
+.pick>div{background:var(--fgb);border-radius:14px;padding:12px 14px 16px}
+.pick h5{margin:0 0 10px;font-size:16px;font-weight:800;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{display:grid;grid-template-rows:auto auto;gap:8px;align-content:start;text-align:center;font-size:14px;line-height:1.4}
+.tile>div{display:flex;align-items:center;justify-content:center;gap:6px;height:150px;background:var(--card);border-radius:10px;padding:6px}
+.tile .mc{width:88px}.tile .mc>b{font-size:13px}.tile .ar{width:24px}
+.tile>p{margin:0!important}
+.tile>p b{display:block;font-size:16px}
+.big7{font-size:34px;font-weight:800;display:flex;align-items:center;gap:6px}
+.big7 .ic{width:32px!important;height:32px!important}
+.aps{list-style:none;margin:12px 0 0;padding:0;border-radius:14px;overflow:hidden}
+.aps li{display:grid;grid-template-columns:34px 54px minmax(0,1fr) minmax(0,210px);gap:14px;align-items:center;padding:10px 14px;background:var(--fgb);margin-bottom:3px}
+.aps i{font-style:normal;font-weight:800;font-size:20px;color:var(--bluet);text-align:center}
+.aps .ic{width:46px;height:46px}
+.aps b{display:block;font-size:17px}
+.aps small{font-size:14px;color:var(--mut);display:block;line-height:1.35}
+.aps q{quotes:none;background:color-mix(in srgb,var(--ex) 16%,var(--card));border-radius:8px;padding:8px 10px;font-weight:700;font-size:15px;text-align:center;align-self:stretch;display:grid;place-items:center}
+.aps .hd{background:transparent;padding:0 14px 4px;font-size:14px;font-weight:700}
+.aps .hd q{color:light-dark(#97480a,#f3ab6c);background:none;padding:0}
+.ucs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.uc{border:2px solid var(--c);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.uc>b{background:var(--c);color:var(--tc,#fff);padding:7px 12px;font-size:17px;font-weight:800}
+.uc .dw{max-height:150px}
+.uc dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:0;padding:10px 12px 4px;font-size:14px}
+.uc dl div{display:flex;align-items:center;gap:6px}
+.uc dt{flex:1;color:var(--mut)}.uc dd{margin:0;font-weight:800;font-size:17px}
+.uc p{font-size:14px;margin:0!important;padding:4px 12px 12px;line-height:1.4}
+.evs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.ev2{border:2px solid var(--c);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.ev2>b{background:var(--c);color:#fff;padding:6px 10px;font-size:15px;line-height:1.2;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px}
+.ev2>b i{font-style:normal;background:#fff;color:#1b1d21;border-radius:999px;padding:1px 9px;font-size:14px;white-space:nowrap}
+.ev2 p{padding:9px 11px 0;margin:0!important;font-size:15px;line-height:1.35;flex:1}
+.ev2 small{display:flex;gap:6px;align-items:center;padding:6px 11px 11px;font-size:14px;font-weight:700}
+.ev2 small .ic{width:20px;height:20px}
+.mtx{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;font-size:14px;margin-top:12px;max-width:760px}
+.mtx>div{padding:6px 8px;border-radius:8px;min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;color:#1b1d21;font-weight:700}
+.mtx .h{color:var(--ink);min-height:0}
+.mtx span{display:grid;justify-items:center;min-width:74px;line-height:1.2}
+.mtx .dw{background:none;width:58px}
+.sc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;font-size:18px}
+.sc div{display:grid;justify-items:center;gap:2px;text-align:center}
+.sc b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc .ic{width:38px;height:38px}
+.sc small{font-size:14px}
+.sc u{text-decoration:none;font-size:26px;font-weight:800;color:var(--mut)}
+.sc .tot b{background:var(--blue);color:#fff;border-radius:10px;padding:0 16px}
+.brs{display:grid;gap:10px;width:100%;max-width:760px;font-size:15px}
+.brs>div>p{margin:0 0 4px!important;display:flex;justify-content:space-between;gap:12px;max-width:none!important}
+.brs p>b{white-space:nowrap}
+.brs i{display:flex;gap:3px;height:40px;position:relative}
+.brs i b{flex:none;display:grid;place-items:center;border-radius:6px;color:#fff;background:var(--c);font-style:normal;font-weight:800;font-size:15px}
+.brs .coal i{overflow:hidden}
+.vd{border-top:7px solid var(--c)}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.qa div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;background:var(--soft);border-radius:12px;padding:14px;font-size:15px;line-height:1.45}
+.qa .ic{width:38px;height:38px}
+.qa b{display:block}
+#rules-b details{border-top:1.5px solid var(--line);margin-top:24px}
+#rules-b details+details{margin-top:0}
+#rules-b summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
+#rules-b summary::before{content:"+";width:1.3em;color:var(--bluet);font-size:20px}
+#rules-b details[open] summary::before{content:"−"}
+#rules-b details li{margin:6px 0;max-width:76ch}
+#rules-b details a{color:var(--bluet)}
+@media(max-width:1000px){.stc>div{padding:8px 8px 4px;font-size:17px}.stc .ic{width:20px;height:20px}.stc .pop .ic{width:13px;height:13px}.tile .mc{width:78px}.tile .big7{font-size:28px}}
+@media(max-width:820px){.stcs{grid-template-columns:repeat(2,minmax(0,1fr))}.loop span{flex-direction:column;align-items:flex-start;gap:4px;font-size:14px}.exs{grid-template-columns:minmax(0,1fr)}.fg .dn{flex-basis:100%;transform:rotate(90deg)}.g3{grid-template-columns:minmax(0,1fr)}.bx{flex-direction:row;align-items:stretch}.bx>.fg{flex:0 0 46%;min-height:0}.keys{grid-template-columns:repeat(3,minmax(0,1fr))}.ucs{grid-template-columns:repeat(2,minmax(0,1fr))}.evs{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:minmax(0,1fr)}.qa{grid-template-columns:minmax(0,1fr)}.aps li{grid-template-columns:24px 44px minmax(0,1fr) minmax(0,130px);gap:10px;padding:10px}.aps .ic{width:40px;height:40px}}
+@media(max-width:600px){dialog{max-width:100vw;max-height:100dvh;border-radius:0}#rules[open]{height:100dvh}.dh{padding:10px 14px}.dh h2{order:1}.dh button{order:2;margin-left:auto}.dh p{order:3;flex-basis:100%}
+.bx{flex-direction:column}.bx>.fg{flex:none;min-height:0}.stcs{grid-template-columns:repeat(2,minmax(0,1fr))}.stc>p{grid-template-columns:minmax(0,1fr)}.stc>p .dw{max-width:90px}.stc>div{padding:8px 8px 4px;font-size:17px}.stc .ic{width:20px;height:20px}.stc .pop .ic{width:13px;height:13px}
+.loop{grid-template-columns:minmax(0,1fr);gap:6px}.loop button{flex-direction:row;align-items:center}.loop .dw{width:76px;flex:none}.loop span{font-size:17px;flex-direction:row;align-items:center;gap:8px}
+.tiles{grid-template-columns:minmax(0,1fr);gap:18px}.tile .mc{width:92px}.tile .ar{width:34px}
+.exc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.exs .mc{width:auto}.exs .mc>b{padding:3px 4px;letter-spacing:-.03em}.exs .mc.void{min-height:96px}.yn{grid-template-columns:minmax(0,1fr)}.pst{width:80px;font-size:14px;padding:6px;line-height:1.2}.fg:has(>.pst){gap:8px;flex-wrap:nowrap;padding:16px 8px}.fg:has(>.pst) .ar{width:24px}.fg:has(>.pst) .ic{width:20px;height:20px}.swp span{gap:3px}
+.aps li{grid-template-columns:20px 36px minmax(0,1fr)}.aps .ic{width:34px;height:34px}.aps q{grid-column:3;justify-self:start;padding:4px 10px;text-align:left}.aps .hd{display:none}
+.ucs{gap:10px}.uc dl{grid-template-columns:minmax(0,1fr);padding:8px 10px 2px}.uc p{padding:4px 10px 10px}.uc>b{font-size:15px;padding:6px 10px;min-height:52px;display:flex;align-items:center;line-height:1.2}.evs{gap:10px}.mtx{grid-template-columns:62px repeat(3,minmax(0,1fr))}.mtx span{min-width:0;font-size:13px}.mtx .dw{width:46px}.mtx>div{padding:4px}.out>div{grid-template-columns:96px minmax(0,1fr)}.out .mc{width:96px}.gro{grid-template-columns:6.400em repeat(var(--r),minmax(0,1fr));gap:4px;width:100%;font-size:14px}.sc b{font-size:24px}.sc{gap:8px 10px}}
+.m0{background:#d4eed4}.m1{background:#fbf0c2}.m2{background:#fbd9bc}.m3{background:#f6c0b9}
+@media(max-width:600px){table{font-size:13px}.tbl th,.tbl td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:2px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;white-space:normal;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td:first-child{font-weight:800}.stack td:first-child::before{content:none}}
+/* perguntas de debate e BNCC */
+.debrief .ext{margin:26px 0 12px}
+.dbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.db{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.db .dw,.bn .dw{border-radius:10px}
+.db h4{font-size:18px;font-weight:800;margin:0}
+.db p{margin:8px 0 0!important;font-size:15px;line-height:1.5}
+.db .real{color:var(--mut);font-size:14px}.db .real b{color:var(--ink)}
+.db a,.bnt+p a{color:var(--bluet)}
+.bns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:8px 0 18px}
+@supports (grid-template-rows:subgrid){.bns{row-gap:0}.bna{display:grid;grid-row:span 3;grid-template-rows:subgrid}}
+.bna{border:2px solid var(--c);border-radius:14px;overflow:hidden;background:var(--card)}
+#rules-b .bna h4{background:var(--c);color:#fff;padding:8px 14px;font-size:17px}
+.bn{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:16px 14px;align-items:start}
+.bn+.bn{border-top:1.5px solid var(--line)}
+.bn b{font-weight:800}
+.bn p{margin:6px 0 0!important;font-size:15px;line-height:1.45}
+.bn .jg{color:var(--mut);font-size:14px}.bn .jg b{color:var(--ink)}
+.bnt{margin:0}.bnt dt{font-weight:800;margin-top:12px}.bnt dd{margin:2px 0 0;max-width:80ch;font-size:15px;line-height:1.5}
+@media(max-width:820px){.dbs,.bns{grid-template-columns:minmax(0,1fr)}.bna{margin-bottom:14px}}
+@media(max-width:600px){.db{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px}.bn{grid-template-columns:64px minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#f2c230" stroke="#b88a12" stroke-width="1.5"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#d9a91c"/><path d="M14.5 9.3c-.5-.9-1.4-1.4-2.5-1.4-1.4 0-2.5.8-2.5 1.9s1 1.6 2.5 2 2.7.9 2.7 2.2-1.1 2.1-2.7 2.1c-1.2 0-2.2-.6-2.7-1.5M12 6.4v11.2" fill="none" stroke="#6f5200" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.6 2 5 13.4h6.2L9.6 22 19 9.9h-6.3z" fill="#f2b705" stroke="#a37500" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.6 9.3 4.6 4.6 0 0 0 7 18.5z" fill="#a3aab2" stroke="#666e77" stroke-width="1.2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4 5.5v6c0 4.8 3.3 8.6 8 10 4.7-1.4 8-5.2 8-10v-6z" fill="#2265ad" stroke="#fff" stroke-width="1.3"/><path d="M14.4 9.4c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.1.7-2.1 1.6 0 2.2 4.6 1.2 4.6 3.7 0 1-.9 1.8-2.4 1.8-1.1 0-2-.5-2.4-1.3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#c63b32"/><path d="M13.2 5.2 7.8 13.1h3.7l-1 5.7 5.7-8.2h-3.8z" fill="#fff"/></symbol>
+<symbol id="i-pop" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.6" fill="currentColor"/><path d="M5.5 21v-5.4c0-3.1 2.9-4.6 6.5-4.6s6.5 1.5 6.5 4.6V21z" fill="currentColor"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2.8 2.2 11.200h2.900V21h13.800v-9.800h2.900z" fill="#8a6bb0" stroke="#5f4585" stroke-width="1.1" stroke-linejoin="round"/><path d="M12.900 9.500 8.800 15h2.800l-.6 3.800 4.200-5.700h-2.800z" fill="#ffe27a"/></symbol>
+<symbol id="i-therm" viewBox="0 0 24 24"><path d="M9 4.500a3 3 0 0 1 6 0v9.300a5 5 0 1 1-6 0z" fill="#fff" stroke="#8a3a2c" stroke-width="1.400"/><path d="M11 8h2v7.200a2.900 2.900 0 1 1-2 0z" fill="#c63b32"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="#2f8f4e"/><path d="m7 12.500 3.500 3.500L17.500 9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="#c63b32"/><path d="m8 8 8 8M16 8l-8 8" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 5H2.800v2.500A4.500 4.500 0 0 0 7.500 12M17 5h4.200v2.500a4.500 4.500 0 0 1-4.700 4.500" fill="none" stroke="#b88a12" stroke-width="1.800"/><path d="M6.500 3h11v6.500a5.500 5.500 0 0 1-11 0z" fill="#f2c230"/><path d="M12 3h5.500v6.500A5.500 5.500 0 0 1 12 15z" fill="#dba81a"/><path d="M11 14.500h2V18h-2z" fill="#b88a12"/><path d="M7.500 18h9v3h-9z" fill="#5d636c"/><path d="m12 5.500 1 2 2.200.3-1.600 1.600.4 2.200-2-1-2 1 .4-2.200-1.600-1.600 2.200-.3z" fill="#fff"/></symbol>
+<defs>
+<g id="g-rot"><path id="g-bl" d="M-1.800 0C-3.600-8-2.600-20 .4-31 3.200-20 3.400-8 1.800 0z"/><use href="#g-bl" transform="rotate(120)"/><use href="#g-bl" transform="rotate(240)"/><circle r="3.400"/></g>
+<g id="g-sun"><circle r="11" fill="#f7bd1b"/><g stroke="#f0a50e" stroke-width="3" stroke-linecap="round"><path id="g-ry" d="M0-15v-6M0 15v6"/><use href="#g-ry" transform="rotate(45)"/><use href="#g-ry" transform="rotate(90)"/><use href="#g-ry" transform="rotate(135)"/></g></g>
+</defs>
+<symbol id="d-carvao" viewBox="0 0 120 90"><ellipse cx="62" cy="81" rx="58" ry="5" fill="#00000026"/>
+<g fill="#9aa1a9"><circle cx="46" cy="13" r="6.500"/><circle cx="55" cy="9" r="8"/><circle cx="66" cy="11" r="8"/><circle cx="77" cy="8" r="7"/><circle cx="88" cy="11" r="5"/></g>
+<path d="m37 52 3-34h11l3 34z" fill="#868d96"/><path d="M46 52V18h5l3 34z" fill="#666c75"/><path d="M39.500 24h12l.5 6H39z" fill="#c63b32"/>
+<path d="m61 52 2.500-28h9L75 52z" fill="#868d96"/><path d="M68 52V24h4.500L75 52z" fill="#666c75"/><path d="M63 30h10l.5 5H62.500z" fill="#c63b32"/>
+<path d="M20 81V56l12-8v8l12-8v8l12-8v8l12-8v8h16v25z" fill="#5d636c"/><path d="M68 56h16v25H68z" fill="#474c53"/>
+<path d="M26 63h8v8h-8zM40 63h8v8h-8zM54 63h8v8h-8z" fill="#f8d660"/><path d="M72 66h8v15h-8z" fill="#2c2f34"/>
+<path d="m82 82 14-19 7 6 13 13z" fill="#33373d"/><path d="m96 63 7 6-2 13H92z" fill="#656b74"/></symbol>
+<symbol id="d-gas" viewBox="0 0 120 90"><ellipse cx="62" cy="81" rx="56" ry="5" fill="#00000026"/>
+<g fill="#b4bac1"><circle cx="78" cy="14" r="5"/><circle cx="86" cy="11" r="6"/></g>
+<path d="M58 81V32h9v49z" fill="#8f959d"/><path d="M63 81V32h4v49z" fill="#6f757d"/><path d="M62.500 31c-8-5-6-12 0-20 1 6 7 7 6 14-.5 3-3 5-6 6z" fill="#f08a24"/><path d="M62.500 31c-4-3-3-7 0-11 2.500 4 3.500 8 0 11z" fill="#ffd95e"/>
+<path d="M10 81V54h44v27z" fill="#d87a2e"/><path d="M36 54h18v27H36z" fill="#b9611c"/><path d="m8 54 7-9h34l7 9z" fill="#8a4514"/><path d="M16 61h8v8h-8zM28 61h6v8h-6zM41 61h8v20h-8z" fill="#ffe3ad"/>
+<path d="M54 74h22" stroke="#7d838b" stroke-width="4"/><path d="m78 72-4 10M102 72l4 10M90 76v6" stroke="#7d838b" stroke-width="3.500"/><circle cx="90" cy="58" r="19" fill="#f0f2f4"/><path d="M90 39a19 19 0 0 1 0 38c7-4 11-11 11-19s-4-15-11-19z" fill="#cdd2d8"/><path d="M71.200 56h37.600v5H71.200z" fill="#c4651a"/></symbol>
+<symbol id="d-hidro" viewBox="0 0 120 90"><path d="M6 84 10 44 26 18l14 18 12-12 22 26 14-10 26 44z" fill="#79b487"/><path d="M26 18l14 18-8 10-14-4zM52 24l10 12-6 8-8-6z" fill="#94c9a0"/>
+<path d="M8 42h44v43H8z" fill="#3b86d1"/><path d="M8 42h44v5H8z" fill="#86bdf0"/><path d="M14 54h16M22 62h20M12 70h18" stroke="#69a6e2" stroke-width="2" stroke-linecap="round"/>
+<path d="M4 86C0 66 4 46 10 38c8 10 9 30 10 48z" fill="#4c8f5f"/>
+<path d="M44 30h18l26 56H44z" fill="#d3d8de"/><path d="M50 30h12l26 56H74z" fill="#b1b8c1"/><path d="M41 26h24v7H41z" fill="#8b939d"/>
+<path d="M60 40c10 8 17 24 22 44h16c-5-24-16-40-32-47z" fill="#a9d9f8"/><path d="M65 42c9 9 16 24 20 42M70 42c9 9 16 24 20 42" fill="none" stroke="#fff" stroke-width="1.800"/>
+<path d="M74 80h42c3 0 3 6 0 6H74z" fill="#3b86d1"/><ellipse cx="91" cy="82" rx="15" ry="4.500" fill="#fff" opacity=".9"/></symbol>
+<symbol id="d-eolica" viewBox="0 0 120 90"><path d="M3 82c22-14 50-13 74-6s28 2 40 2c3 3 1 7-2 7H6c-4 0-5-1-3-3z" fill="#dcb56c"/><path d="M3 82c22-14 50-13 74-6-20 0-30 9-46 9H6c-4 0-5-1-3-3z" fill="#e8c98b"/>
+<path d="M32.800 44h3.400L38 78h-7z" fill="#f4f6f7" stroke="#8fa3a1" stroke-width=".8"/><g transform="translate(34.500 42) rotate(24) scale(.74)" fill="#fff" stroke="#7d9794" stroke-width="1.200"><use href="#g-rot"/></g>
+<path d="M77 36h4.400l2.600 43h-9.600z" fill="#fff" stroke="#8fa3a1" stroke-width=".8"/><path d="M79.200 36h2.200l2.600 43h-4.800z" fill="#d3dadd"/><g transform="translate(79.200 34)" fill="#fff" stroke="#7d9794" stroke-width="1"><use href="#g-rot"/></g></symbol>
+<symbol id="d-solar" viewBox="0 0 120 90"><use href="#g-sun" x="0" y="0" transform="translate(98 22) scale(.9)"/><ellipse cx="56" cy="82" rx="48" ry="5" fill="#00000026"/><path d="M40 68v14M74 68v14" stroke="#7d838b" stroke-width="4.500"/>
+<path d="m10 72 20-36h62L80 72z" fill="#24487e" stroke="#e8edf3" stroke-width="2.500" stroke-linejoin="round"/><path d="m10 72 20-36h15.500L27.500 72z" fill="#3f70b3"/><path d="M45.500 36 27.500 72M61 36 45 72M76.500 36l-14 36M23.500 48h64.500M17 60h67" stroke="#a9c7ee" stroke-width="1.500"/></symbol>
+<symbol id="d-eff" viewBox="0 0 120 90"><ellipse cx="60" cy="82" rx="50" ry="5" fill="#00000026"/><path d="M22 46h76v36H22z" fill="#eef4e6"/><path d="M60 46h38v36H60z" fill="#d8e6c8"/><path d="M60 8 10 48h16l34-27 34 27h16z" fill="#4f8a2b"/><path d="M60 8 110 48H94L60 21z" fill="#3b6d1e"/>
+<circle cx="60" cy="50" r="15" fill="#ffdc57"/><path d="M60 35a15 15 0 0 1 0 30z" fill="#f5c62e"/><path d="M54 62h12v10h-12z" fill="#8a9199"/><path d="M54 65.500h12M54 69h12" stroke="#656b73" stroke-width="1.500"/><path d="m54 50 6 7 7-11" fill="none" stroke="#4f8a2b" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="d-casas" viewBox="0 0 120 90"><ellipse cx="60" cy="82" rx="58" ry="5" fill="#00000026"/><path d="M42 82V16h28v66z" fill="#8da5c6"/><path d="M58 16h12v66H58z" fill="#6c87ae"/><path d="M74 82V36h20v46z" fill="#c3add9"/><path d="M85 36h9v46h-9z" fill="#a58cc1"/>
+<path d="M46 22h5v6h-5zM53 22h4v6h-4zM46 33h5v6h-5zM61 22h5v6h-5zM61 44h5v6h-5zM53 44h4v6h-4zM46 55h5v6h-5zM61 55h5v6h-5zM77 42h5v5h-5zM77 52h5v5h-5zM87 42h4v5h-4zM87 62h4v5h-4zM77 62h5v5h-5z" fill="#ffe27a"/>
+<path d="M8 82V58l14-12 14 12v24z" fill="#f0c9a5"/><path d="M4 60 22 43l18 17-3 3-15-13L7 63z" fill="#b5503a"/><path d="M13 62h7v7h-7z" fill="#ffe27a"/><path d="M24 66h7v16h-7z" fill="#8a5a3a"/><path d="M92 82V64l11-9 11 9v18z" fill="#f2dc9c"/><path d="m89 66 14-12 14 12-2 3-12-10-12 10z" fill="#4f8a2b"/><path d="M99 69h7v7h-7z" fill="#ffe27a"/></symbol>
+<symbol id="d-banco" viewBox="0 0 120 90"><ellipse cx="60" cy="83" rx="52" ry="5" fill="#00000026"/><path d="M60 6 12 34v6h96v-6z" fill="#1f63ad"/><path d="m60 6 48 28v6H60z" fill="#174f8c"/><path d="M20 42h12v28H20zM42 42h12v28H42zM66 42h12v28H66zM88 42h12v28H88z" fill="#dbe6f3"/><path d="M28 42h4v28h-4zM50 42h4v28h-4zM74 42h4v28h-4zM96 42h4v28h-4z" fill="#b7cbe2"/><path d="M14 70h92v6H14zM8 76h104v7H8z" fill="#1f63ad"/><use href="#i-coin" x="49" y="13" width="22" height="22"/></symbol>
+<symbol id="d-troca" viewBox="0 0 120 90"><path d="M14 30h70V18l24 20-24 20V46H14z" fill="#2f8f4e" transform="translate(0 -12)"/><path d="M106 66H36V54L12 74l24 20V82h70z" fill="#e07b1f" transform="translate(0 -10)"/><use href="#i-bolt" x="34" y="14" width="24" height="24"/><use href="#i-coin" x="62" y="52" width="24" height="24"/></symbol>
+<symbol id="d-conta" viewBox="0 0 120 90"><ellipse cx="60" cy="85" rx="36" ry="4" fill="#00000026"/><rect x="28" y="12" width="64" height="72" rx="6" fill="#8a5a3a"/><rect x="34" y="20" width="52" height="58" fill="#fff"/><rect x="46" y="6" width="28" height="13" rx="4" fill="#9aa1a9"/><use href="#i-bolt" x="38" y="23" width="15" height="15"/><use href="#i-out" x="38" y="41" width="15" height="15"/><use href="#i-cloud" x="38" y="59" width="15" height="15"/><path d="M58 31h22M58 49h22M58 67h14" stroke="#5b616a" stroke-width="3.500" stroke-linecap="round"/></symbol>
+<symbol id="d-seca" viewBox="0 0 120 90"><path d="M0 0h120v90H0z" fill="#ffe0ae"/><use href="#g-sun" transform="translate(88 24) scale(1.200)"/><path d="M0 46c26-8 50 4 74 0s34-2 46 2v42H0z" fill="#d39556"/><path d="M0 58h120v32H0z" fill="#bd7a3b"/><path d="m6 58 12 12-6 12 6 8M18 70l22-2 8-10M40 68l4 22M62 58l4 12 22 2 8-14M66 70l-8 20M88 72l6 18M120 70l-26 2" fill="none" stroke="#7d4a1c" stroke-width="2.600" stroke-linejoin="round"/><path d="m20 46 2-18m0 8 7-6m-7 10-7-5" stroke="#7d4a1c" stroke-width="2.600" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="d-tempestade" viewBox="0 0 120 90"><path d="M0 0h120v90H0z" fill="#f3dcae"/><use href="#d-solar" x="18" y="22" width="86" height="64" opacity=".75"/><g fill="none" stroke="#b8802f" stroke-width="5" stroke-linecap="round"><path d="M6 24h66c11 0 11-15 1-15-6 0-9 4-8 9M4 42h92c13 0 13 17 1 17-7 0-10-4-9-9M10 62h52M74 74h34M14 78h26"/></g></symbol>
+<symbol id="d-calmaria" viewBox="0 0 120 90"><path d="M0 0h120v90H0z" fill="#dfe7ee"/><path d="M0 76c30-8 60-4 120 0v14H0z" fill="#c5b48c"/><path d="M47.500 40h5l3 40h-11z" fill="#fff" stroke="#8694a1" stroke-width="1"/><g transform="translate(50 38) rotate(60)" fill="#fff" stroke="#8694a1" stroke-width="1.100"><use href="#g-rot"/></g><g fill="none" stroke="#4b6584" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><path d="M76 40h9l-9 11h9M90 22h12l-12 15h12"/></g></symbol>
+<symbol id="d-taxa" viewBox="0 0 120 90"><path d="M0 0h120v90H0z" fill="#ebdff4"/><use href="#i-cloud" x="8" y="-12" width="92" height="92"/><text x="53" y="52" text-anchor="middle" font-size="20" font-weight="800" font-family="Archivo,Arial,sans-serif" fill="#2c2f34">CO₂</text><use href="#i-coin" x="72" y="46" width="38" height="38"/><path d="M50 72h14" stroke="#c63b32" stroke-width="7" stroke-linecap="round"/></symbol>
+<symbol id="d-calor" viewBox="0 0 120 90"><path d="M0 0h120v90H0z" fill="#ffd3b0"/><use href="#g-sun" transform="translate(44 45) scale(1.750)"/><path d="M85 16a8 8 0 0 1 16 0v42a15 15 0 1 1-16 0z" fill="#fff" stroke="#8a3a2c" stroke-width="2.500"/><path d="M90 22h6v41a9 9 0 1 1-6 0z" fill="#c63b32"/></symbol>
+<symbol id="d-crise" viewBox="0 0 120 90"><path d="M0 0h120v90H0z" fill="#ffe2c9"/><path d="M34 82c-18-9-15-28 0-48 2 13 16 16 14 33-1 8-7 13-14 15z" fill="#f08a24"/><path d="M34 82c-9-6-7-16 0-26 6 9 9 19 0 26z" fill="#ffd95e"/><path d="m44 62 20-22 12 12 26-30" fill="none" stroke="#c63b32" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="m88 14 22-2-3 22z" fill="#c63b32"/><use href="#i-coin" x="74" y="54" width="28" height="28"/></symbol>
+<symbol id="d-ventos" viewBox="0 0 120 90"><path d="M0 0h120v90H0z" fill="#cfeee4"/><path d="M0 76c30-8 60-4 120 0v14H0z" fill="#a9cf9b"/><g fill="none" stroke="#2f8f7c" stroke-width="4.500" stroke-linecap="round"><path d="M4 24h34c9 0 9-13 1-13-5 0-7 3-7 7M2 42h24M6 58h30c9 0 9 13 1 13-5 0-7-3-7-7"/></g><path d="M77.500 40h5l3 40h-11z" fill="#fff" stroke="#6d958a" stroke-width="1"/><g transform="translate(80 38) rotate(-14) scale(1.100)" fill="#fff" stroke="#6d958a" stroke-width="1.100"><use href="#g-rot"/></g></symbol>
+<symbol id="d-normal" viewBox="0 0 120 90"><path d="M0 0h120v90H0z" fill="#d6ecfb"/><use href="#g-sun" transform="translate(30 28)"/><g fill="#fff"><circle cx="78" cy="28" r="9"/><circle cx="90" cy="24" r="11"/><circle cx="102" cy="29" r="8"/><path d="M76 28h28v9H76z"/></g><path d="M0 68c30-16 62-14 120-4v26H0z" fill="#8cc07a"/><use href="#i-ok" x="46" y="42" width="30" height="30"/></symbol>
+</svg>
+<header class="top">
+ <div class="brand"><h1>Matriz de Risco</h1><span>O Desafio Energético</span></div>
+ <div class="hud" id="hud"></div>
+ <div class="tbs" id="tbs"></div>
+</header>
+<main id="app"><p style="padding:24px">Carregando o tabuleiro…</p></main>
+
+<dialog id="rules" aria-labelledby="rules-t">
+ <div class="dh"><h2 id="rules-t">Livro de regras</h2><p id="rules-v"></p><button class="tb" data-a="rclose">Fechar</button></div>
+ <nav class="rn" id="rules-n" aria-label="Capítulos do livro de regras"></nav>
+ <div id="rules-b" tabindex="0"></div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='matriz-risco-v1',SKEY='matriz-risco-setup-v1';
+const ic=(id,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const apg=n=>n===1?'apagão':'apagões';
+const moe=n=>n===1?'moeda':'moedas';
+const pts=n=>`${n} ${Math.abs(n)===1?'ponto':'pontos'}`;
+
+const PL={
+ carvao:{n:'Termelétrica a carvão',s:'Carvão',c:'#45484d',cost:3,e:4,p:2,prem:0,tag:'Não renovável',risk:'Taxa de Carbono (2 das 12 cartas). Não é segurável.'},
+ gas:{n:'Usina a gás natural',s:'Gás',c:'#c4651a',cost:4,e:3,p:1,prem:0,tag:'Não renovável · transição',risk:'Crise do Gás (1 das 12) e Taxa de Carbono. Não é segurável.'},
+ hidro:{n:'Hidrelétrica',s:'Hidrelétrica',c:'#2265ad',cost:5,e:4,p:0,prem:2,ev:'seca',ap:'Hídrica',tag:'Renovável',risk:'Seca Histórica (2 das 12): gera 0. Segurável.'},
+ eolica:{n:'Parque eólico',s:'Eólica',c:'#17907f',cost:5,e:3,p:0,prem:1,ev:'calmaria',ap:'Eólica',tag:'Renovável',risk:'Calmaria (1 das 12): gera 0. Ventos Fortes dão +1. Segurável.'},
+ solar:{n:'Usina solar',s:'Solar',c:'#d9a520',tc:'#2a2000',cost:5,e:3,p:0,prem:1,ev:'tempestade',ap:'Solar',tag:'Renovável',risk:'Tempestade de Areia (1 das 12): gera 0. Segurável.'}
+};
+const PT=['carvao','gas','hidro','eolica','solar'];
+const EFF={c:'#4f8a2b',cost:3};
+const ST={
+ NE:{n:'Nordeste',c:'#c8691b',dem:7,pop:2,cash:10,disc:{eolica:4},adv:'Parque Eólico custa 4 (em vez de 5).',d:'Ventos constantes e muito sol. O RN é um dos maiores produtores eólicos do país.'},
+ N:{n:'Norte',c:'#2b8048',dem:6,pop:1,cash:10,disc:{hidro:4},adv:'Hidrelétrica custa 4 (em vez de 5).',d:'Grandes rios e alto potencial hídrico, mas população dispersa em áreas extensas.'},
+ SE:{n:'Sudeste',c:'#2265ad',dem:9,pop:3,cash:14,disc:{gas:3},adv:'Usina a Gás custa 3 (em vez de 4) e começa com +4 moedas.',d:'Maior população e maior demanda do país: precisa de muita energia.'},
+ S:{n:'Sul',c:'#7a3d9f',dem:7,pop:2,cash:10,disc:{eff:2},adv:'Eficiência Energética custa 2 (em vez de 3).',d:'Economia industrializada: cada unidade de energia poupada rende muito.'},
+ CO:{n:'Centro-Oeste',c:'#9a6b12',dem:6,pop:1,cash:10,disc:{solar:4},adv:'Usina Solar custa 4 (em vez de 5).',d:'Muito sol e grande área disponível para instalar painéis.'}
+};
+const SK=['NE','N','SE','S','CO'];
+const GROW={N:[0,1,1,2,2],CO:[0,1,1,2,2],NE:[0,0,0,1,1],S:[0,0,0,1,1],SE:[0,0,0,1,1]};
+const grow=(k,r,rv)=>rv>=2?GROW[k][Math.max(1,Math.min(r,5))-1]:0;
+const gstep=(k,r,rv)=>r>=2?grow(k,r,rv)-grow(k,r-1,rv):0;
+const growTxt=k=>k==='N'||k==='CO'?'Crescimento da demanda: +1 na rodada 2 e mais +1 na rodada 4.':'Crescimento da demanda: +1 na rodada 4.';
+const effCost=(k,rv)=>rv>=2?(k==='S'?1:2):(k==='S'?2:3);
+const CASH3={NE:11,SE:16};
+const cash0=(k,rv)=>rv>=3?CASH3[k]??ST[k].cash:ST[k].cash;
+const limPer=rv=>rv>=3?9:8;
+const pollPts=(n,rv)=>rv>=3?Math.floor(n/2):n;
+const ADV3={NE:'Parque Eólico custa 4 (em vez de 5) e começa com +1 moeda.',SE:'Usina a Gás custa 3 (em vez de 4) e começa com +6 moedas.'};
+const adv=(k,rv)=>k==='S'?`Eficiência Energética custa ${effCost('S',rv)} (em vez de ${effCost('NE',rv)}).`:rv>=3&&ADV3[k]||ST[k].adv;
+const EV={
+ seca:{n:'Seca Histórica',k:'Climático',c:'#2265ad',t:'Os reservatórios secam. Cada <b>Hidrelétrica</b> gera <b>0</b> de Energia nesta rodada.',seg:true,sx:'Apólice Hídrica (prêmio 2)'},
+ tempestade:{n:'Tempestade de Areia',k:'Climático',c:'#2265ad',t:'Poeira cobre os painéis. Cada <b>Usina Solar</b> gera <b>0</b> de Energia nesta rodada.',seg:true,sx:'Apólice Solar (prêmio 1)'},
+ calmaria:{n:'Calmaria',k:'Climático',c:'#2265ad',t:'O vento some por dias. Cada <b>Parque Eólico</b> gera <b>0</b> de Energia nesta rodada.',seg:true,sx:'Apólice Eólica (prêmio 1)'},
+ taxa:{n:'Taxa de Carbono Global',k:'Político',c:'#7a3d9f',t:'Cada estado paga <b>1 moeda a cada 2 Fichas de Poluição</b> que já acumulou (arredonde para baixo).',seg:false,sx:'Decisão política: só reserva em caixa ou menos poluição.'},
+ calor:{n:'Onda de Calor',k:'Climático',c:'#2265ad',t:'Ar-condicionado ligado em todo lugar: a <b>Demanda</b> de cada estado sobe tanto quanto seu nível de <b>População</b> (1 a 3).',seg:false,sx:'Responda com energia extra, eficiência e cooperação.'},
+ crise:{n:'Crise do Gás',k:'Mercado',c:'#b5501f',t:'O preço do gás dispara. Cada estado paga <b>2 moedas por Usina a Gás</b>.',seg:false,sx:'Risco de preço: só reserva em caixa.'},
+ ventos:{n:'Ventos Fortes',k:'Boa notícia',c:'#2f8f4e',t:'Rajadas constantes! Cada <b>Parque Eólico</b> gera <b>+1</b> de Energia nesta rodada.',seg:null,sx:'Nada a segurar: é um ganho.'},
+ normal:{n:'Ano Normal',k:'Sem surpresas',c:'#2f8f4e',t:'Nada de extraordinário acontece. Quem pagou Apólice não recebe o prêmio de volta: comprou tranquilidade.',seg:null,sx:'Nenhum risco se realizou.'}
+};
+const EVO=Object.keys(EV);
+const DECK=['seca','seca','tempestade','calmaria','taxa','taxa','calor','crise','ventos','normal','normal','normal'];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let G=null;
+const OPT0={timer:true,boletim:false,fundo:false,coop:false,rv:3,short:false};
+let setup={n:4,ps:SK.map((st,i)=>({name:`Jogador ${i+1}`,st,bot:false})),opts:{...OPT0},dv:3};
+/* mesas salvas quando o padrão era a versão 2 passam uma vez para a 3; depois vale a escolha de quem joga */
+const fixSetup=s=>{s.opts={...OPT0,...s.opts};if(!(s.dv>=3)){s.opts.rv=3;s.dv=3}return s};
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&Array.isArray(s.ps)&&s.ps.length===5)setup=fixSetup(s)}catch(e){}
+const ui={swap:null,undo:[],tEnd:0,tTot:1,err:'',ferr:'',ask:false,anim:false,da:0,db:1,open:{},restored:false,saved:true};
+const canSave=(()=>{try{const k='matriz-risco-teste';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}})();
+
+const cost=(p,t)=>t==='eff'?effCost(p.st,G.opts.rv):ST[p.st].disc[t]??PL[t].cost;
+const dem=(p,ev)=>ST[p.st].dem+grow(p.st,G.round,G.opts.rv)-p.eff+(ev==='calor'?ST[p.st].pop:0);
+const out=(x,ev)=>{const d=PL[x.t];if(d.ev&&d.ev===ev&&!x.ins)return 0;return d.e+(ev==='ventos'&&x.t==='eolica'?1:0)};
+const prod=(p,ev)=>p.plants.reduce((s,x)=>s+out(x,ev),0);
+const pollR=p=>p.plants.reduce((s,x)=>s+PL[x.t].p,0);
+const evCost=(p,ev)=>ev==='taxa'?Math.floor(p.poll/2):ev==='crise'?2*p.plants.filter(x=>x.t==='gas').length:0;
+const OUTC=4,canOut=()=>G.opts.rv>=2&&!G.opts.coop&&!G.opts.fundo;
+const score=p=>p.cash-pollPts(p.poll,G.opts.rv)-3*p.apag;
+const surplus=p=>Math.max(0,prod(p,G.ev)-dem(p,G.ev)-p.sent);
+const cur=()=>G.players[G.order[G.ti]];
+const who=p=>`${ST[p.st].n} (${p.name})`;
+const log=t=>G.log.push({r:G.round,t});
+const zone=f=>f<.35?0:f<.6?1:f<.85?2:3;
+const key=()=>G?`${G.round}.${G.phase}.${G.ti}.${G.done}`:'s';
+const save=()=>{try{if(G){G.sv={u:ui.undo,te:ui.tEnd,tt:ui.tTot,da:ui.da,db:ui.db,o:ui.open};localStorage.setItem(KEY,JSON.stringify(G))}localStorage.setItem(SKEY,JSON.stringify(setup));ui.saved=true}catch(e){ui.saved=false}};
+const loadSaved=()=>{try{const g=JSON.parse(localStorage.getItem(KEY));return g&&g.v===1&&Array.isArray(g.players)?g:null}catch(e){return null}};
+function normalize(g){g.opts={timer:true,boletim:false,fundo:false,coop:false,rv:1,short:false,...g.opts};if(!g.rounds)g.rounds=5;g.players.forEach(p=>{if(!Array.isArray(p.rec))p.rec=[]});return g}
+function restore(g){G=normalize(g);const s=G.sv||{};ui.undo=Array.isArray(s.u)?s.u:[];ui.swap=null;ui.tEnd=s.te||0;ui.tTot=s.tt||1;if(s.da!=null)ui.da=s.da;if(s.db!=null)ui.db=s.db;if(s.o&&typeof s.o==='object')ui.open=s.o;if(!ui.tEnd)resumeTimer()}
+
+function timer(s){if(!G.opts.timer){ui.tEnd=0;return}ui.tEnd=Date.now()+s*1000;ui.tTot=s}
+function resumeTimer(){ui.tEnd=0;if(!G||G.done)return;if(G.phase===1)timer(G.round===1?180:60);else if(G.phase===3)timer(45)}
+
+function newGame(){
+ const ps=setup.ps.slice(0,setup.n).map((s,i)=>({id:i,name:String(s.name||'').trim()||`Jogador ${i+1}`,st:s.st,bot:!!s.bot,cash:cash0(s.st,setup.opts.rv),plants:[],eff:0,poll:0,apag:0,sent:0,recv:0,built:false,rec:[]}));
+ G={v:1,opts:{...setup.opts,fundo:!!setup.opts.coop},rounds:setup.opts.short?4:5,players:ps,limit:limPer(setup.opts.rv)*ps.length,round:1,phase:1,order:[],ti:0,deck:shuffle(DECK.slice()),drawn:[],ev:null,shown:false,fc:null,coin:null,pot:0,thermo:0,res:null,hist:[],log:[],trades:[],done:false,collapse:false,split:false,stx:{pc:0,pg:0,an:0,ap:0,ah:0,te:0,tm:0}};
+ ui.da=0;ui.db=1;
+ log(`Partida com ${ps.length} estados, ${G.rounds} rodadas, regras da versão ${G.opts.rv}. Limite do termômetro: ${G.limit}.`);
+ enterPhase(1);
+}
+
+function enterPhase(ph){
+ G.phase=ph;ui.swap=null;ui.undo=[];ui.tEnd=0;ui.err='';ui.ferr='';
+ if(ph===0){G.players.forEach(p=>p.cash+=4);log('Renda: +4 moedas para cada estado');
+  const up=G.players.filter(p=>gstep(p.st,G.round,G.opts.rv)>0);if(up.length)log(`Crescimento da demanda: +1 em ${up.map(p=>`${ST[p.st].n} (agora ${dem(p,null)})`).join(', ')}`)}
+ else if(ph===1){
+  const N=G.players.length,c=(G.round-1)%N;
+  G.order=G.players.map((_,i)=>(c+i)%N);G.ti=0;
+  G.players.forEach(p=>{p.built=false});
+  if(G.opts.boletim&&!G.fc&&G.deck.length>=2)G.fc=[G.deck.shift(),G.deck.shift()];
+  advanceBots();
+ }
+ else if(ph===3){G.trades=[];timer(45)}
+ else if(ph===4)apurar();
+}
+
+function advanceBots(){
+ while(G.ti<G.order.length&&cur().bot){botPlan(cur());G.ti++}
+ if(G.ti>=G.order.length){enterPhase(2);return}
+ ui.undo=[];ui.swap=null;timer(G.round===1?180:60);
+}
+
+/* Versão 3: compara as compras possíveis simulando o resto da partida com as cartas que ainda estão no baralho (composição pública, ordem desconhecida) e evita levar o termômetro ao limite. */
+function botPlan3(p){
+ const did=[],r=G.round,rv=G.opts.rv,left=G.rounds-r+1,st=ST[p.st],S=90,fut=[],pos=G.order.indexOf(p.id);
+ for(let i=0;i<S;i++){const d=shuffle(G.deck.slice());if(G.fc){const k=Math.random()<.5?0:1;d.unshift(G.fc[k]);d.push(G.fc[1-k])}fut.push(d.slice(0,left))}
+ const res=canOut();let others=0;
+ G.players.forEach(q=>{if(q===p)return;const seen=r>1||G.order.indexOf(q.id)<pos;others+=(seen?pollR(q):Math.random()<.75?2:0)*left});
+ const val=(ts,eff,cash)=>{
+  const pl=ts.reduce((s,t)=>s+PL[t].p,0),gas=ts.filter(t=>t==='gas').length,E={};let sum=0,cr=0;
+  for(const ev of EVO)E[ev]=ts.reduce((s,t)=>s+out({t,ins:false},ev),0);
+  for(const f of fut){let ap=p.apag,c=cash,po=p.poll;
+   for(let j=0;j<left;j++){const ev=f[j];if(j)c+=4;
+    const due=ev==='taxa'?Math.floor(po/2):ev==='crise'?2*gas:0,pd=Math.min(due,c);c-=pd;
+    ap+=due-pd+Math.max(0,st.dem+grow(p.st,r+j,rv)-eff+(ev==='calor'?st.pop:0)-E[ev]);po+=pl}
+   sum+=c-pollPts(po,rv)-3*ap;if(ap>=4){const k=ap-3;if(res&&c>=OUTC*k)sum-=(OUTC-3)*k;else cr++}}
+  const th=G.thermo+others+pl*left;
+  return (sum-20*cr)/S-(th>=G.limit?60+2*(th-G.limit):Math.max(0,th-G.limit+4)*3)};
+ const own=p.plants.map(x=>x.t);let best=null;
+ const test=(ts,eff,cash,go)=>{const v=val(ts,eff,cash);if(!best||v>best.v+1e-9)best={v,go}};
+ if(r===1){
+  const rec=(ts,k,cash)=>{
+   for(let f=0;f<=2&&f*cost(p,'eff')<=cash;f++)test(ts,f,cash-f*cost(p,'eff'),[...ts,...Array(f).fill('eff')]);
+   if(ts.length<4)for(let i=k;i<PT.length;i++)if(cost(p,PT[i])<=cash)rec([...ts,PT[i]],i,cash-cost(p,PT[i]))};
+  rec([],0,p.cash);
+  best.go.forEach(t=>{const c=cost(p,t);p.cash-=c;if(t==='eff')p.eff++;else p.plants.push({t,ins:false});did.push(`comprou ${t==='eff'?'Eficiência':PL[t].s} (−${c})`)});
+ }else{
+  test(own,p.eff,p.cash,null);
+  if(p.eff<2&&p.cash>=cost(p,'eff'))test(own,p.eff+1,p.cash-cost(p,'eff'),{t:'eff'});
+  for(const t of PT){const c=cost(p,t);if(c>p.cash)continue;
+   if(own.length<4)test([...own,t],p.eff,p.cash-c,{t});
+   own.forEach((o,i)=>{if(o!==t)test(own.map((x,j)=>j===i?t:x),p.eff,p.cash-c,{t,i})})}
+  const g=best.go;
+  if(g){const c=cost(p,g.t);p.cash-=c;
+   if(g.t==='eff'){p.eff++;did.push(`comprou Eficiência (−${c})`)}
+   else if(g.i!=null){did.push(`trocou ${PL[own[g.i]].s} por ${PL[g.t].s} (−${c})`);p.plants[g.i]={t:g.t,ins:false}}
+   else{p.plants.push({t:g.t,ins:false});did.push(`comprou ${PL[g.t].s} (−${c})`)}}
+ }
+ const pool=G.fc||G.deck,miss=ev=>Math.max(0,dem(p,ev)-prod(p,ev));
+ p.plants.forEach(x=>{const d=PL[x.t];if(!d.prem||p.cash<d.prem)return;
+  const pr=pool.filter(e=>e===d.ev).length/Math.max(1,pool.length),f0=miss(d.ev);x.ins=true;const f1=miss(d.ev);
+  if(pr*(3*(f0-f1)+(p.apag+f0>=4&&p.apag+f1<4?(res?5:20):0))>d.prem){p.cash-=d.prem;did.push(`fez Apólice ${d.ap} (−${d.prem})`)}else x.ins=false});
+ log(`${who(p)} ${did.length?did.join(', '):'não comprou nada'}`);
+}
+
+function botPlan(p){
+ if(G.opts.rv>=3){botPlan3(p);return}
+ const did=[],r=G.round,en=()=>prod(p,null),dm=()=>dem(p,null);
+ const buy=t=>{const c=cost(p,t);if(p.cash<c)return false;
+  if(t==='eff'){if(p.eff>=2)return false;p.eff++}else{if(p.plants.length>=4)return false;p.plants.push({t,ins:false})}
+  p.cash-=c;did.push(`comprou ${t==='eff'?'Eficiência':PL[t].s} (−${c})`);return true};
+ const R=['hidro','eolica','solar'].sort((a,b)=>cost(p,a)-cost(p,b)||PL[b].e-PL[a].e)[0];
+ const F=cost(p,'gas')<=3?'gas':'carvao';
+ if(r===1){
+  buy(F);
+  while(p.plants.length<4&&en()<dm()){if(!buy(R)&&!buy('carvao'))break}
+  if(en()<=dm()&&p.eff<2)buy('eff');
+ }else{
+  const ci=p.plants.findIndex(x=>x.t==='carvao');
+  if(en()<dm()){(p.plants.length<4&&buy(R))||buy('eff')||(p.plants.length<4&&buy(F))}
+  else if(ci>=0&&r<=4&&p.cash>=cost(p,R)+2&&en()-PL.carvao.e+PL[R].e>=dm()){const c=cost(p,R);p.plants[ci]={t:R,ins:false};p.cash-=c;did.push(`trocou Carvão por ${PL[R].s} (−${c})`)}
+  else if(p.eff<2&&p.cash>=cost(p,'eff')+2)buy('eff');
+  else if(p.plants.length<4&&p.cash>=cost(p,R)+4)buy(R);
+ }
+ const pool=G.fc||G.deck;
+ p.plants.forEach(x=>{const d=PL[x.t];if(!d.prem||p.cash<d.prem)return;
+  const k=pool.filter(e=>e===d.ev).length,pr=k/Math.max(1,pool.length);
+  if(en()-d.e<dm()&&(G.fc?k>0:pr>=.15)){x.ins=true;p.cash-=d.prem;did.push(`fez Apólice ${d.ap} (−${d.prem})`)}});
+ log(`${who(p)} ${did.length?did.join(', '):'não comprou nada'}`);
+}
+
+function apurar(){
+ const ev=G.ev,rows=[],before=G.thermo,sx=G.stx;
+ for(const p of G.players){
+  const c=evCost(p,ev),paid=Math.min(c,p.cash),miss=c-paid;p.cash-=paid;
+  const pr=prod(p,ev),d=dem(p,ev),falta=Math.max(0,d-(pr-p.sent+p.recv)),ap=miss+falta;p.apag+=ap;
+  const pl=pollR(p);p.poll+=pl;
+  p.plants.forEach(x=>{if(x.t==='carvao')sx.pc+=2;if(x.t==='gas')sx.pg+=1;if(x.ins){sx.an++;sx.ap+=PL[x.t].prem;if(PL[x.t].ev===ev)sx.ah++}});
+  rows.push({id:p.id,c,paid,miss,pr,d,sent:p.sent,recv:p.recv,ap,pl});
+  (p.rec||(p.rec=[])).push({r:G.round,pr,tr:p.recv-p.sent,d,ap,pl,c:p.cash});
+  p.sent=0;p.recv=0;p.plants.forEach(x=>{x.ins=false});
+ }
+ G.thermo=G.players.reduce((s,p)=>s+p.poll,0);
+ G.res={rows,before,after:G.thermo,ev};
+ G.hist.push({r:G.round,ev,t:G.thermo});
+ if(G.thermo>=G.limit)G.collapse=true;
+ const fim=G.round>=G.rounds&&!G.collapse;
+ log(`Apuração: termômetro ${before} → ${G.thermo}${G.collapse?' · COLAPSO':''}`);
+ if(fim&&canOut())for(const p of G.players)if(p.bot&&p.apag>=4&&p.cash>=OUTC*(p.apag-3))while(payOut(p));
+}
+
+function payOut(p){
+ if(p.apag<4||p.cash<OUTC)return false;
+ p.cash-=OUTC;p.apag--;const r=p.rec&&p.rec[p.rec.length-1];if(r)r.c=p.cash;
+ log(`${who(p)} pagou ${OUTC} moedas e eliminou 1 apagão${p.apag<4?': saiu da crise':''}`);return true;
+}
+
+function finish(){
+ G.done=true;ui.tEnd=0;
+ if(G.opts.fundo&&G.pot>0&&!G.split){const N=G.players.length,s=Math.floor(G.pot/N);if(s){G.players.forEach(p=>p.cash+=s);G.pot-=s*N;log(`Fundo Mútuo: sobra dividida, +${s} para cada estado`)}}
+ G.split=true;
+}
+
+function results(){
+ const ps=G.players.map(p=>({p,s:score(p),cr:p.apag>=4})).sort((a,b)=>b.s-a.s||a.p.poll-b.p.poll||a.p.apag-b.p.apag);
+ let title,sub,kind='lose',win=[];
+ if(G.collapse){title='Colapso ambiental: todos perdem';sub=`O termômetro chegou a ${G.thermo}, e o limite era ${G.limit}.`}
+ else if(G.opts.coop){const k=ps.filter(x=>x.cr).length;if(k){title='Derrota coletiva';sub=`${k} ${k===1?'estado ficou':'estados ficaram'} em crise (4 ou mais apagões).`;kind='crisis'}else{title='Todos vencem juntos';sub=`Sem colapso (termômetro em ${G.thermo} de ${G.limit}) e nenhum estado em crise.`;kind='win';win=ps}}
+ else{const ok=ps.filter(x=>!x.cr);
+  if(!ok.length){title='Todos em crise: todos perdem';sub='Nenhum estado terminou com menos de 4 apagões.';kind='crisis'}
+  else{const t=ok[0];win=ok.filter(x=>x.s===t.s&&x.p.poll===t.p.poll&&x.p.apag===t.p.apag);kind='win';
+   title=win.length>1?'Vitória dividida':`Vitória do ${ST[t.p.st].n}`;
+   sub=`${win.map(x=>`${x.p.name} (${ST[x.p.st].n})`).join(' e ')} ${win.length>1?'terminaram':'terminou'} com ${pts(t.s)}. Termômetro em ${G.thermo} de ${G.limit}.`}}
+ return {ps,title,sub,kind,win:win.map(x=>x.p.id)};
+}
+
+/* ---------- views ---------- */
+function thermoHTML(){
+ const L=G.limit,t=G.thermo,add=(G.done||G.phase===4)?0:G.players.reduce((s,p)=>s+pollR(p),0),cells=[];
+ for(let i=0;i<=L;i++){const cl=['cell','z'+zone(i/L)];
+  if(i===t)cl.push('cur');else if(i<t)cl.push('past');else if(i<=t+add)cl.push('ghost');
+  if(i===L)cl.push('lim');if(!(i%4===0||i===L||i===t))cl.push('minor');
+  cells.push(`<span class="${cl.join(' ')}">${i}</span>`)}
+ return `<div class="thead"><h2>Termômetro climático</h2><p><b class="tv">${t}</b> de ${L}<span class="tadd">${add?` · +${add} previsto nesta rodada`:''}</span></p><p class="tl">Colapso em ${L} (${L/G.players.length} × ${G.players.length} jogadores)</p></div><div class="track" role="img" aria-label="Termômetro em ${t} de ${L}">${cells.join('')}</div>`;
+}
+function deckHTML(){
+ const N=G.players.length,ch=G.players[(G.round-1)%N];
+ return `<div class="deck"><span>Eventos ainda no jogo: <b>${12-G.drawn.length}</b> de 12</span>${EVO.map(t=>{const n=DECK.filter(x=>x===t).length,u=G.drawn.filter(x=>x.id===t).length;return `<span class="dk ${u>=n?'out':''}" style="--c:${EV[t].c}">${EV[t].n} ${n-u}/${n}</span>`}).join('')}
+ <span class="binfo">${G.done?'':`<span>Cronometrista: <b>${esc(ch.name)}</b></span>`}<span>Regras: versão ${G.opts.rv}${G.rounds===4?' · partida curta':''}</span>${canSave&&ui.saved?'<span class="svd" title="A partida é salva neste navegador a cada ação; se a página recarregar, o jogo volta de onde parou"><i></i>Salvo automaticamente</span>':'<span class="svd off" title="Este navegador não permite salvar: se a página recarregar, a partida se perde"><i></i>Sem salvamento neste navegador</span>'}${G.opts.fundo?`<span>Fundo Mútuo: <b>${G.pot}</b> ${moe(G.pot)}</span>`:''}${G.opts.coop?'<span>Modo cooperativo</span>':''}${G.opts.boletim?'<span>Boletim Meteorológico</span>':''}</span></div>`;
+}
+function statesHTML(){
+ return G.players.map(p=>{const st=ST[p.st],pos=G.order.indexOf(p.id),turn=G.phase===1&&!G.done&&G.ti<G.order.length&&cur()===p,ready=G.phase===1&&pos<G.ti,cr=p.apag>=4;
+  return `<article class="sp ${turn?'turn':''}" style="--c:${st.c}">
+  <header><b>${st.n}</b><span>${esc(p.name)}${p.bot?' · computador':''}</span>${turn?'<em>planejando</em>':ready?'<em>pronto</em>':''}</header>
+  <div class="nums">
+   <span class="n">${ic('i-coin')}<small>Caixa</small><b>${p.cash}</b></span>
+   <span class="n">${ic('i-bolt')}<small>Energia</small><b>${prod(p,null)}</b></span>
+   <span class="n">${ic('i-cloud')}<small>Poluição</small><b>${p.poll}</b></span>
+   <span class="n"><span class="ic"></span><small>Demanda</small><b>${dem(p,null)}</b></span>
+   <span class="n ${cr?'bad':''}">${ic('i-out')}<small>Apagões</small><b>${p.apag}</b></span>
+   <span class="n"><span class="ic"></span><small>Pontuação</small><b>${score(p)}</b></span>
+  </div>
+  <div class="chips">${p.plants.map(x=>`<span class="chip" style="--c:${PL[x.t].c};--tc:${PL[x.t].tc||'#fff'}">${PL[x.t].s}${x.ins?ic('i-shield'):''}</span>`).join('')}${'<span class="chip eff">Eficiência</span>'.repeat(p.eff)}${p.plants.length+p.eff?'':'<span class="none">Sem usinas ainda</span>'}</div>
+  ${p.rec&&p.rec.length?`<details class="rec" data-k="r${p.id}" ${ui.open['r'+p.id]?'open':''}><summary>Planilha de apuração</summary>${recTable(p)}</details>`:''}
+  ${cr?'<footer><span class="bad">Em crise: 4 ou mais apagões</span></footer>':''}</article>`}).join('');
+}
+function recTable(p){
+ return `<div class="scroll"><table class="tbl mini"><thead><tr><th title="Rodada">Rod.</th><th title="Energia produzida">Ener.</th><th title="Energia recebida (+) ou enviada (−)">Troca</th><th title="Demanda">Dem.</th><th title="Apagões">Apag.</th><th title="Poluição da rodada">Pol.</th><th>Caixa</th></tr></thead><tbody>${(p.rec||[]).map(x=>`<tr><td>${x.r}</td><td>${x.pr}</td><td>${x.tr?(x.tr>0?'+'+x.tr:'−'+(-x.tr)):'—'}</td><td>${x.d}</td><td>${x.ap?`<span class="neg">${x.ap}</span>`:'0'}</td><td>${x.pl}</td><td>${x.c}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function restoredHTML(){
+ return ui.restored?`<p class="restored" role="status"><b>Partida recuperada.</b> O salvamento automático trouxe o jogo de volta de onde parou.</p>`:'';
+}
+function evCard(id,sm,pick){const e=EV[id];
+ return `<article class="evc ${sm?'sm':''} ${pick?'pick':''}" style="--c:${e.c}"><header><small>Evento · ${e.k}</small><b>${e.n}</b></header><p>${e.t}</p><div class="seg ${e.seg===false?'no':'yes'}"><b>${e.seg===true?'Segurável: sim':e.seg===false?'Segurável: não':'Sem prejuízo'}</b><span>${e.sx}</span></div></article>`}
+function logHTML(){return G.log.length?`<details class="log" data-k="log" ${ui.open.log?'open':''}><summary>Registro da partida (${G.log.length})</summary><ol>${G.log.slice().reverse().map(l=>`<li><span>R${l.r}</span>${esc(l.t)}</li>`).join('')}</ol></details>`:''}
+
+function slotCard(p,x,i){
+ const d=PL[x.t],r1=G.round===1;
+ let acts='';
+ if(d.prem)acts+=x.ins?`<span class="okline">${ic('i-shield')}Apólice ${d.ap} nesta rodada</span>`:`<button class="sbtn" data-a="ins" data-v="${i}" ${p.cash<d.prem?'disabled':''}>${ic('i-shield')}Apólice · ${d.prem}</button>`;
+ else acts+=`<span class="note">Sem apólice: risco não segurável</span>`;
+ if(!r1&&!p.built)acts+=`<button class="sbtn" data-a="swap" data-v="${i}">${ui.swap===i?'Cancelar troca':'Trocar'}</button>`;
+ return `<div class="slot ${ui.swap===i?'sel':''}"><div class="pc" style="--c:${d.c};--tc:${d.tc||'#fff'}"><h4>${d.s}${x.ins?ic('i-shield'):''}</h4><div class="bd">
+  <div class="row">${ic('i-bolt')}<span>Energia</span><b>${d.e}</b></div>
+  <div class="row">${ic('i-cloud')}<span>Poluição</span><b>${d.p}</b></div>${acts}</div></div></div>`;
+}
+function shopCard(p,t){
+ const isE=t==='eff',d=isE?EFF:PL[t],c=cost(p,t),base=isE?effCost('NE',G.opts.rv):d.cost,r1=G.round===1;
+ let ok=p.cash>=c,why='';
+ if(!r1&&p.built){ok=false;why='Ação de construção já usada nesta rodada.'}
+ else if(isE&&p.eff>=2){ok=false;why='Máximo de 2 por estado.'}
+ else if(!isE&&p.plants.length>=4&&ui.swap==null){ok=false;why=r1?'Os 4 espaços estão ocupados.':'Sem espaço: toque em Trocar numa usina.'}
+ else if(p.cash<c)why='Moedas insuficientes.';
+ const lab=!isE&&ui.swap!=null?'Trocar por esta':'Comprar';
+ return `<article class="card" style="--c:${d.c};--tc:${d.tc||'#fff'}"><header><b>${isE?'Eficiência energética':d.n}</b><small>${isE?'Reduz a demanda':d.tag}</small></header><div class="bd">
+  <div class="row">${ic('i-coin')}<span>Custo</span><b>${c!==base?`<s>${base}</s>`:''}${c}</b></div>
+  ${isE?`<p class="big">Demanda −1</p><p class="note">Efeito permanente. Sem risco e sem poluição. A energia mais barata é a que não precisa ser gerada.</p>`:
+  `<div class="row">${ic('i-bolt')}<span>Energia</span><b>${d.e}</b></div><div class="row">${ic('i-cloud')}<span>Poluição/rodada</span><b>${d.p}</b></div><div class="row">${ic('i-shield')}<span>Apólice/rodada</span><b>${d.prem||'não'}</b></div><p class="note">${d.risk}</p>`}
+  </div><button class="btn pri" data-a="buy" data-v="${t}" ${ok?'':'disabled'}>${lab}</button>${why?`<small class="why">${why}</small>`:''}</article>`;
+}
+function expoHTML(p){
+ const pool=G.fc||G.deck,N=pool.length,e0=prod(p,null),d0=dem(p,null);
+ const rows=EVO.filter(t=>pool.includes(t)).map(t=>{const k=pool.filter(x=>x===t).length,e=prod(p,t),d=dem(p,t),c=evCost(p,t),parts=[];
+  if(e!==e0)parts.push(`energia ${e0} → ${e}`);if(d!==d0)parts.push(`demanda ${d0} → ${d}`);if(c)parts.push(`paga ${c} ${moe(c)}`);
+  const f=Math.max(0,d-e)+Math.max(0,c-p.cash);
+  return `<tr><td>${EV[t].n}</td><td>${k} de ${N}</td><td><span>${parts.join(', ')||'não atinge você'}</span></td><td>${f?`<span class="neg">${f} ${apg(f)}</span>`:'0'}</td></tr>`}).join('');
+ return `<div class="scroll"><table class="tbl stack"><thead><tr><th>Se a carta for</th><th>Chance</th><th>Efeito no seu estado</th><th>Apagões</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Sem contar trocas na negociação. Com o Boletim, a chance é só entre as duas cartas reveladas.</p>`;
+}
+
+function incomeView(){
+ return `<div class="turnbar" style="--c:var(--blue)"><h2>Renda · Rodada ${G.round}</h2><span class="sub">Cada estado recebeu 4 moedas do Banco.</span><div class="ta"><button class="tb solid" data-a="plan">Começar o planejamento</button></div></div>
+ <div class="panel" style="--c:var(--blue)">${(()=>{const up=G.players.filter(p=>gstep(p.st,G.round,G.opts.rv)>0);return up.length?`<p class="hint grow">Crescimento da demanda: +1 em ${up.map(p=>`${ST[p.st].n} (agora ${dem(p,null)})`).join(', ')}.</p>`:''})()}<p class="hint">Da rodada 2 em diante cada estado faz no máximo <b>uma</b> ação de construção: comprar 1 usina, trocar 1 usina ou comprar 1 eficiência. Apólices podem ser compradas para qualquer usina renovável.</p>
+ <div class="stats">${G.players.map(p=>`<div class="stat"><small><span class="dot" style="--c:${ST[p.st].c}"></span>${ST[p.st].n}</small><b>${ic('i-coin')}${p.cash}</b></div>`).join('')}</div></div>`;
+}
+function planView(){
+ const p=cur(),st=ST[p.st],r1=G.round===1,e=prod(p,null),d=dem(p,null);
+ const hint=r1?'Montagem: compre até 4 usinas e até 2 eficiências com o seu caixa. Apólices protegem usinas renováveis nesta rodada.':(p.built?'Ação de construção usada. Você ainda pode comprar apólices.':'Uma ação de construção: comprar 1 usina, trocar 1 usina (descarte sem reembolso) ou comprar 1 eficiência. Apólices à vontade.');
+ return `${G.fc?`<div class="fc"><h3>Boletim meteorológico</h3><p>O evento desta rodada será uma destas duas cartas. Na fase de Evento, a moeda decide: cara = 1ª, coroa = 2ª.</p><div class="fcc">${evCard(G.fc[0],1)}${evCard(G.fc[1],1)}</div></div>`:''}
+ <div class="turnbar" style="--c:${st.c}"><h2>Vez de ${esc(p.name)}</h2><span class="sub">${st.n} · ${G.ti+1}º de ${G.players.length} a planejar · ${adv(p.st,G.opts.rv)}</span><div class="ta"><button class="tb" data-a="undo" ${ui.undo.length?'':'disabled'}>Desfazer</button><button class="tb solid" data-a="done">Concluir planejamento</button></div></div>
+ <div class="panel" style="--c:${st.c}">
+  <p class="hint">${hint}</p>
+  <div class="stats">
+   <div class="stat"><small>Caixa</small><b>${ic('i-coin')}${p.cash}</b></div>
+   <div class="stat ${e<d?'warn':''}"><small>Energia em ano normal</small><b>${ic('i-bolt')}${e}</b></div>
+   <div class="stat"><small>Demanda${(()=>{const g=grow(p.st,G.round,G.opts.rv),x=[g?`+${g} crescimento`:'',p.eff?`−${p.eff} eficiência`:''].filter(Boolean);return x.length?` (${x.join(', ')})`:''})()}</small><b>${d}</b></div>
+   <div class="stat"><small>Poluição por rodada</small><b>${ic('i-cloud')}${pollR(p)}</b></div>
+   <div class="stat"><small>Pontuação agora</small><b>${score(p)}</b></div>
+  </div>
+  ${(()=>{let nx=0;for(let r=G.round+1;r<=G.rounds;r++)if(gstep(p.st,r,G.opts.rv)>0){nx=r;break}return nx?`<p class="note grow">Crescimento da demanda: na rodada ${nx}, a sua sobe para ${d+1}.</p>`:''})()}
+  <h3>Suas usinas</h3>
+  <div class="slots">${[0,1,2,3].map(i=>p.plants[i]?slotCard(p,p.plants[i],i):`<div class="slot empty">Espaço ${i+1} livre</div>`).join('')}</div>
+  <div class="effrow">${[0,1].map(i=>`<div class="eslot ${i<p.eff?'on':''}">${i<p.eff?'Eficiência · demanda −1':`Eficiência ${i+1}: vazio`}</div>`).join('')}</div>
+  <h3>${ui.swap!=null?`Trocar ${PL[p.plants[ui.swap].t].s} por…`:'Comprar'}</h3>
+  <div class="shop">${[...PT,'eff'].map(t=>shopCard(p,t)).join('')}</div>
+  <h3>Sua exposição aos eventos</h3>${expoHTML(p)}
+ </div>`;
+}
+function eventView(){
+ const N=G.players.length,ch=G.players[(G.round-1)%N];let left,right;
+ if(!G.shown&&G.fc){
+  left=`<div class="fcc">${evCard(G.fc[0],1)}${evCard(G.fc[1],1)}</div>`;
+  right=`<p>Boletim meteorológico: <b>${esc(ch.name)}</b>, o Cronometrista, lança a moeda. <b>Cara</b> vale a 1ª carta, <b>coroa</b> a 2ª. A outra volta para o fundo do baralho.</p><button class="btn pri" data-a="flip">${ic('i-coin')} Lançar a moeda</button>`;
+ }else if(!G.shown){
+  left=`<div class="flip"><div class="inner"><div class="back"><div><b>Matriz de Risco</b><span>Evento</span></div></div></div></div>`;
+  right=`<p><b>${esc(ch.name)}</b>, o Cronometrista desta rodada, vira a carta de cima do baralho e lê em voz alta. O efeito vale só nesta rodada.</p><button class="btn pri" data-a="flip">Virar a carta</button>`;
+ }else{
+  left=`<div class="flip shown"><div class="inner"><div class="back"><div><b>Matriz de Risco</b><span>Evento</span></div></div>${evCard(G.ev)}</div></div>`;
+  const hits=G.players.map(p=>{const de=prod(p,G.ev)-prod(p,null),dd=dem(p,G.ev)-dem(p,null),c=evCost(p,G.ev),prot=p.plants.filter(x=>x.ins&&PL[x.t].ev===G.ev).length,parts=[];
+   if(de)parts.push(`energia ${de>0?'+':''}${de}`);if(dd)parts.push(`demanda +${dd}`);if(c)parts.push(`paga ${c} ${moe(c)}`);if(prot)parts.push(prot===1?'a apólice paga a energia de reposição de 1 usina':`as apólices pagam a energia de reposição de ${prot} usinas`);
+   return `<li><span class="dot" style="--c:${ST[p.st].c}"></span><b>${ST[p.st].n}</b>: ${parts.join(', ')||'não é atingido'}</li>`}).join('');
+  right=`${G.coin!=null?`<p>A moeda deu <b>${G.coin?'coroa':'cara'}</b>: vale a ${G.coin?'2ª':'1ª'} carta. A outra voltou para o fundo do baralho.</p>`:''}<h3 class="first">Quem é atingido</h3><ul class="hits">${hits}</ul><button class="btn pri" data-a="neg">Ir para a negociação</button>`;
+ }
+ return `<div class="turnbar" style="--c:var(--blue)"><h2>Evento · Rodada ${G.round}</h2><span class="sub">Cronometrista: ${esc(ch.name)}</span></div><div class="panel" style="--c:var(--blue)"><div class="evgrid"><div>${left}</div><div>${right}</div></div></div>`;
+}
+function projTable(){
+ const ev=G.ev;
+ return `<div class="scroll"><table class="tbl stack"><thead><tr><th>Estado</th><th>Energia</th><th>Demanda</th><th>Troca</th><th>Saldo</th><th>Custo do evento</th><th>Caixa</th></tr></thead><tbody>${G.players.map(p=>{
+  const pr=prod(p,ev),d=dem(p,ev),bal=pr-d-p.sent+p.recv,c=evCost(p,ev),miss=Math.max(0,c-p.cash);
+  const tr=p.recv||p.sent?[p.recv?`+${p.recv}`:'',p.sent?`−${p.sent}`:''].filter(Boolean).join(' / '):'—';
+  return `<tr><td><span><span class="dot" style="--c:${ST[p.st].c}"></span>${ST[p.st].n}</span></td><td>${pr}</td><td>${d}</td><td>${tr}</td><td><span class="${bal<0?'neg':bal>0?'pos':''}">${bal>0?'+':''}${bal}${bal<0?` · ${-bal} ${apg(-bal)}`:''}</span></td><td><span>${c?`${c}${miss?` <span class="neg">(faltam ${miss})</span>`:''}`:'—'}</span></td><td>${p.cash}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function negView(){
+ const opt=sel=>G.players.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${ST[p.st].n} · ${esc(p.name)}</option>`).join('');
+ const side=(n,id,sel)=>`<fieldset><legend>Lado ${n}</legend><select id="d-${id}" aria-label="Estado do lado ${n}">${opt(sel)}</select><label>Dá moedas <input id="d-${id}m" type="number" min="0" step="1" value="0" inputmode="numeric"></label><label>Dá energia <input id="d-${id}e" type="number" min="0" step="1" value="0" inputmode="numeric"></label></fieldset>`;
+ const bots=G.players.some(p=>p.bot);
+ return `<div class="turnbar" style="--c:var(--blue)"><h2>Negociação</h2><span class="sub">Evento: ${EV[G.ev].n}. Conversem à vontade.</span><div class="ta"><button class="tb solid" data-a="settle">Encerrar e apurar</button></div></div>
+ <div class="panel" style="--c:var(--blue)">
+  <h3 class="first">Projeção da apuração</h3>${projTable()}
+  <h3>Fechar um acordo</h3>
+  <p class="hint">Doação ou troca, por exemplo 2 de Energia por 3 moedas. Só vale o que for entregue agora. Só a Energia excedente pode ser passada; Poluição, Apagões, cartas e Apólices não.${bots?' O computador não doa moedas e vende Energia excedente por 2 moedas cada.':''}</p>
+  <div class="deal">${side(1,'a',ui.da)}${side(2,'b',ui.db)}<div class="dealgo"><button class="btn pri" data-a="deal">Fechar acordo</button><p class="err" role="alert">${esc(ui.err)}</p></div></div>
+  ${G.trades.length?`<ul class="trades">${G.trades.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  ${G.opts.fundo?`<div class="fund"><h3>Fundo Mútuo · pote com ${G.pot} ${moe(G.pot)}</h3><p>Na apuração, cada 2 moedas do pote eliminam 1 Ficha de Apagão de quem o grupo decidir. A sobra é dividida no fim.</p><div class="frow"><select id="f-p" aria-label="Quem deposita">${opt(ui.da)}</select><label>Moedas <input id="f-n" type="number" min="1" step="1" value="1" inputmode="numeric"></label><button class="btn" data-a="fund">Depositar no pote</button><p class="err" role="alert">${esc(ui.ferr)}</p></div></div>`:''}
+ </div>`;
+}
+function settleView(){
+ const R=G.res,last=G.round>=G.rounds||G.collapse;
+ const rows=R.rows.map(r=>{const p=G.players[r.id];
+  return `<tr><td><span><span class="dot" style="--c:${ST[p.st].c}"></span>${ST[p.st].n}</span></td><td><span>${r.c?`${r.paid}${r.miss?` <span class="neg">(faltou ${r.miss})</span>`:''}`:'—'}</span></td><td>${r.pr}</td><td>${r.d}</td><td>${r.recv||r.sent?[r.recv?`+${r.recv}`:'',r.sent?`−${r.sent}`:''].filter(Boolean).join(' / '):'—'}</td><td><span>${r.ap?`<span class="neg">+${r.ap}</span>`:'0'} (total ${p.apag})</span></td><td>+${r.pl} (total ${p.poll})</td><td>${p.cash}</td></tr>`}).join('');
+ const cr=G.players.filter(p=>p.apag>=4);
+ return `<div class="turnbar" style="--c:var(--blue)"><h2>Apuração · Rodada ${G.round}</h2><span class="sub">Evento: ${EV[R.ev].n}</span><div class="ta"><button class="tb solid" data-a="next">${last?'Ver o resultado final':'Próxima rodada'}</button></div></div>
+ <div class="panel" style="--c:var(--blue)">
+  ${G.collapse?`<div class="alarm"><b>Colapso ambiental!</b>O termômetro chegou a ${G.thermo} e o limite era ${G.limit}. O jogo acaba agora e todos perdem.</div>`:''}
+  <p class="hint">Custos em moedas → energia × demanda → apagões → poluição → termômetro. As apólices voltaram ao Banco.</p>
+  <div class="scroll"><table class="tbl stack"><thead><tr><th>Estado</th><th>Custo pago</th><th>Energia</th><th>Demanda</th><th>Troca</th><th>Apagões</th><th>Poluição</th><th>Caixa</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="tmove">Termômetro: <b>${R.before}</b> → <b>${R.after}</b> de ${G.limit}${G.collapse?'':` · faltam ${G.limit-R.after} para o colapso`}</p>
+  ${cr.length&&canOut()&&!G.collapse?`<div class="fund"><h3>${cr.length>1?'Estados em crise':'Estado em crise'}: ${cr.map(p=>ST[p.st].n).join(', ')}</h3><p>Com 4 ou mais apagões, não dá para vencer. Para sair da crise, pague ao Banco <b>${OUTC} moedas por apagão</b>. ${last?'Esta é a última chance.':'Dá para pagar agora ou no fim de outra rodada.'}</p><div class="fbtns">${cr.map(p=>p.bot?`<span class="note">${ST[p.st].n}: o computador decide no fim da última rodada.</span>`:`<button class="btn" data-a="resc" data-v="${p.id}" ${p.cash<OUTC?'disabled':''}>${ST[p.st].n}: pagar ${OUTC} moedas (apagões: ${p.apag} → ${p.apag-1})</button>${p.cash<OUTC?`<span class="note">só tem ${p.cash} ${moe(p.cash)}</span>`:''}`).join('')}</div></div>`
+  :cr.length?`<p class="bad">${cr.map(p=>ST[p.st].n).join(', ')} ${cr.length>1?'estão':'está'} em crise (4 ou mais apagões) e não ${cr.length>1?'podem':'pode'} vencer.</p>`:''}
+  ${G.opts.fundo?`<div class="fund"><h3>Fundo Mútuo · pote com ${G.pot} ${moe(G.pot)}</h3><p>O grupo decide: cada 2 moedas eliminam 1 apagão.</p><div class="fbtns">${G.players.filter(p=>p.apag>0).map(p=>`<button class="btn" data-a="mut" data-v="${p.id}" ${G.pot<2?'disabled':''}>−1 apagão · ${ST[p.st].n} (${p.apag})</button>`).join('')||'<span class="note">Nenhum estado tem apagões.</span>'}</div></div>`:''}
+ </div>`;
+}
+function gameView(){
+ return `<section class="board" aria-label="Tabuleiro compartilhado">${thermoHTML()}${deckHTML()}</section>
+ <div class="cols"><section class="stage">${restoredHTML()}${[incomeView,planView,eventView,negView,settleView][G.phase]()}${logHTML()}</section><aside class="states" aria-label="Estados">${statesHTML()}</aside></div>`;
+}
+function endView(){
+ const R=results(),s=G.stx;
+ const rows=R.ps.map((x,i)=>{const p=x.p;return `<tr class="${R.win.includes(p.id)&&!G.opts.coop?'win':''}"><td><span><span class="dot" style="--c:${ST[p.st].c}"></span>${ST[p.st].n}</span></td><td>${esc(p.name)}</td><td>${p.cash}</td><td>${p.poll}${G.opts.rv>=3&&p.poll?` (−${pollPts(p.poll,G.opts.rv)})`:''}</td><td>${p.apag}</td><td><b>${x.s}</b></td><td><span class="${x.cr?'bad':''}">${x.cr?'Em crise':G.collapse?'—':R.win.includes(p.id)?(G.opts.coop?'Venceu junto':'Vencedor'):`${i+1}º lugar`}</span></td></tr>`}).join('');
+ const hist=G.hist.map(h=>`<div class="hb z${zone(h.t/G.limit)}"><span>R${h.r} · ${EV[h.ev].n}</span><i><b style="width:${Math.min(100,h.t/G.limit*100)}%"></b></i><span>${h.t}</span></div>`).join('');
+ return `<section class="board">${thermoHTML()}</section>
+ <section class="end">${restoredHTML()}
+  <div class="verdict ${R.kind}"><h2>${esc(R.title)}</h2><p>${esc(R.sub)}</p></div>
+  <div class="endgrid">
+   <div><h3>Placar final</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Estado</th><th>Jogador</th><th>Caixa</th><th>Poluição</th><th>Apagões</th><th>Pontuação</th><th>Situação</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p class="fine">Pontuação = Caixa − ${G.opts.rv>=3?'metade da Poluição (arredondada para baixo)':'Poluição'} − 3 × Apagões. Com 4 ou mais apagões o estado está em crise e não vence. Regras da versão ${G.opts.rv}, ${G.rounds} rodadas.</p></div>
+   <div><h3>O termômetro rodada a rodada</h3>${hist}
+   <ul class="facts"><li>Carvão gerou <b>${s.pc}</b> e gás <b>${s.pg}</b> Fichas de Poluição.</li><li>Apólices: <b>${s.an}</b> compradas (${s.ap} ${moe(s.ap)}), <b>${s.ah}</b> acionadas por um evento.</li><li>Trocas: <b>${s.te}</b> de Energia e <b>${s.tm}</b> ${moe(s.tm)} passaram entre estados.</li></ul></div>
+  </div>
+  <div class="debrief"><h3>Debriefing: 3 perguntas para fechar o jogo</h3><ol>
+   <li>No começo, qual fonte foi a mais barata? O que ela custou depois (poluição, multas, risco coletivo)? Quem decidiu usá-la e por quê?</li>
+   <li>Quando a Apólice valeu a pena e quando foi dinheiro “perdido”? Que riscos não podiam ser segurados e como vocês se protegeram deles?</li>
+   <li>O que o grupo fez (ou deveria ter feito) para que o Termômetro não estourasse? Que semelhança isso tem com a negociação de metas climáticas entre países?</li></ol>
+   <h3 class="ext">Perguntas extras: o jogo e o Brasil real</h3>${debHTML()}</div>
+  <details class="rec end-rec" data-k="rEnd" ${ui.open.rEnd?'open':''}><summary>Planilha de apuração de cada estado</summary><div class="recs">${G.players.map(p=>`<div><h4><span class="dot" style="--c:${ST[p.st].c}"></span>${ST[p.st].n} · ${esc(p.name)}</h4>${recTable(p)}</div>`).join('')}</div></details>
+  <div class="acts"><button class="btn pri" data-a="again">Jogar de novo com a mesma mesa</button><button class="btn" data-a="setup">Mudar jogadores</button></div>
+  ${logHTML()}
+ </section>`;
+}
+function setupView(){
+ const saved=loadSaved(),rv=setup.opts.rv;
+ const seats=setup.ps.slice(0,setup.n).map((s,i)=>{const st=ST[s.st];return `<article class="seat" style="--c:${st.c}">
+  <header><label for="p-st-${i}">Painel do estado · jogador ${i+1}</label><select id="p-st-${i}" data-i="${i}">${SK.map(k=>`<option value="${k}" ${k===s.st?'selected':''}>${ST[k].n}</option>`).join('')}</select></header>
+  <p class="desc">${st.d}</p>
+  <div class="fig3"><div><small>Demanda</small><b>${ic('i-bolt')}${st.dem}</b></div><div><small>População</small><b class="pop">${ic('i-pop').repeat(st.pop)}</b></div><div><small>Caixa</small><b>${ic('i-coin')}${cash0(s.st,rv)}</b></div></div>
+  <p class="adv"><span><b>Vantagem:</b> ${adv(s.st,rv)}</span> <span>Onda de Calor: demanda +${st.pop}.</span>${rv>=2?` <span class="grow">${growTxt(s.st)}</span>`:''}</p>
+  <div class="who"><label class="nm" for="p-name-${i}">Nome<input id="p-name-${i}" data-i="${i}" value="${esc(s.name)}" maxlength="28" autocomplete="off"></label>
+  <div class="seg2" role="group" aria-label="Quem joga"><button data-a="who" data-v="${i}:0" class="${s.bot?'':'on'}" aria-pressed="${!s.bot}">Pessoa</button><button data-a="who" data-v="${i}:1" class="${s.bot?'on':''}" aria-pressed="${!!s.bot}">Computador</button></div></div>
+ </article>`}).join('')+[3,4,5].filter(k=>k>setup.n).map(k=>`<button class="vago" data-a="n" data-v="${k}" aria-label="Jogar com ${k} jogadores">+ Jogador ${k}</button>`).join('');
+ const O=[['timer','Cronômetro','Planejamento: 3 min na rodada 1 e 60 s depois, por jogador. Negociação: 45 s. Só avisa, não corta a vez.'],['boletim','Boletim Meteorológico','Regra avançada: duas cartas reveladas no planejamento; uma moeda decide qual vale.'],['coop','Modo cooperativo','Regra avançada: todos vencem juntos se não houver colapso nem estado em crise. Inclui o Fundo Mútuo: um pote comum em que cada 2 moedas eliminam 1 apagão.'],['short','Partida curta','4 rodadas em vez de 5, para quando o tempo da aula é curto.']];
+ return `<section class="setup">
+  <div class="lead"><div><h2>Monte a mesa</h2><p>Cada jogador é o Gestor Energético de uma região do Brasil. Toda fonte de energia tem custo, impacto ambiental e risco, e nenhuma é perfeita. A poluição de todos aquece o mesmo clima: se o Termômetro Climático estourar, ninguém ganha.</p></div>
+  <div class="ctl"><div class="cg"><span>Jogadores</span><div class="segm" role="group" aria-label="Número de jogadores">${[2,3,4,5].map(n=>`<button data-a="n" data-v="${n}" class="${setup.n===n?'on':''}" aria-pressed="${setup.n===n}">${n}</button>`).join('')}</div><small>Ideal: 4 · <span class="nw">Limite do termômetro: ${limPer(rv)*setup.n} ·</span> <span class="nw">${setup.opts.short?4:5} rodadas</span></small></div>
+  <div class="cg"><span>Regras</span><div class="segm wide" role="group" aria-label="Versão das regras">${[[3,'Versão 3'],[2,'Versão 2'],[1,'Versão 1 (kit)']].map(([v,t])=>`<button data-a="rv" data-v="${v}" class="${rv===v?'on':''}" aria-pressed="${rv===v}">${t}</button>`).join('')}</div>
+  <small>${rv>=3?'Versão 3: a demanda cresce durante o jogo e a poluição pesa metade nos pontos. Detalhes nas regras.':rv>=2?'Versão 2: como a 3, mas a poluição pesa inteira nos pontos, o termômetro aguenta 8 por jogador e o caixa inicial muda. Detalhes nas regras.':'Versão 1: igual ao kit impresso.'}</small></div></div></div>
+  <div class="seats">${seats}</div>
+  <div class="opts">${O.map(([k,t,d])=>`<label class="opt" for="o-${k}"><input type="checkbox" id="o-${k}" ${setup.opts[k]?'checked':''}><span><b>${t}</b>${d}</span></label>`).join('')}</div>
+  <div class="go"><button class="btn pri" data-a="start">Começar a partida</button>${saved&&!saved.done?`<button class="btn" data-a="resume">Continuar a partida salva (rodada ${saved.round})</button>`:''}<button class="btn" data-a="draw">Sortear estados</button><button class="btn" data-a="rules">Ler as regras da versão ${rv}</button></div>
+  <p class="fine">Os números do jogo são simplificados para fins didáticos e não reproduzem valores reais do setor elétrico. ${canSave?'A partida é salva automaticamente neste navegador: se a página recarregar, o jogo volta de onde parou.':'Este navegador não permite salvar dados: se a página recarregar, a partida se perde.'}</p>
+ </section>`;
+}
+
+function renderHud(){
+ const names=['Renda','Planejamento','Evento','Negociação','Apuração'];
+ $('#hud').innerHTML=G&&!G.done?`<span class="rnd">Rodada ${G.round} de ${G.rounds}</span><div class="steps">${names.map((n,i)=>`<span class="${i===G.phase?'on':(i<G.phase||(G.round===1&&i===0))?'done':''}"><i>${i}</i>${n}</span>`).join('')}</div><div id="tmr" hidden><span id="tmrt"></span><i><b id="tmrb"></b></i></div>`:G?'<span class="rnd">Fim de jogo</span>':'';
+ $('#tbs').innerHTML=ui.ask?`<span class="askt">Abandonar a partida?</span><button class="tb solid" data-a="yes">Sim, nova partida</button><button class="tb" data-a="no">Não</button>`:`<button class="tb" data-a="rules">Regras</button>${G?'<button class="tb" data-a="new">Novo jogo</button>':''}`;
+}
+function render(){
+ renderHud();document.body.classList.toggle('ingame',!!G&&!G.done);
+ $('#app').innerHTML=!G?setupView():G.done?endView():gameView();
+ if(ui.anim){ui.anim=false;const f=$('.flip');if(f&&!matchMedia('(prefers-reduced-motion: reduce)').matches){f.classList.remove('shown');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('shown')))}}
+ tick();
+}
+function tick(){
+ const el=$('#tmr');if(!el)return;
+ if(!ui.tEnd){el.hidden=true;return}
+ el.hidden=false;const ms=Math.max(0,ui.tEnd-Date.now()),s=Math.ceil(ms/1000);
+ $('#tmrt').textContent=s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Tempo!';
+ $('#tmrb').style.width=`${ms/(ui.tTot*1000)*100}%`;el.classList.toggle('late',!s);
+}
+
+/* ---------- livro de regras: mostra só o que vale na versão e nas opções escolhidas ---------- */
+const VN={1:'Versão 1 (kit)',2:'Versão 2',3:'Versão 3'};
+const ctx=()=>{const o=G?G.opts:setup.opts,out=o.rv>=2&&!o.coop&&!(G&&o.fundo),ks=G?G.players.map(p=>p.st):setup.ps.slice(0,setup.n).map(s=>s.st);
+ return {out,rv:o.rv,ks,n:ks.length,R:G?G.rounds:o.short?4:5,L:G?G.limit:limPer(o.rv)*ks.length,coop:!!o.coop,fundo:G?!!o.fundo:!!o.coop,bol:!!o.boletim,tm:!!o.timer,ph:G&&!G.done?G.phase:-1}};
+const dw=id=>`<svg class="dw" viewBox="0 0 120 90" aria-hidden="true"><use href="#d-${id}"/></svg>`;
+const ar=(c='')=>`<svg class="ar ${c}" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h30M23 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const mc=(t,o={})=>{const d=t==='eff'?EFF:PL[t];return `<span class="mc${o.off?' off':''}" style="--c:${d.c};--tc:${d.tc||'#fff'}${o.w?`;width:${o.w}px!important`:''}"><b>${t==='eff'?'Eficiência':d.s}</b>${dw(t)}${o.tag!=null?`<em>${o.tag}</em>`:''}${o.sh?ic('i-shield','sh'):''}</span>`};
+const CT={c:['i-coin','Caixa'],e:['i-bolt','Energia'],d:['i-home','Demanda'],p:['i-cloud','Poluição'],a:['i-out','Apagões']};
+const cts=o=>`<div class="cts">${Object.entries(o).map(([k,v])=>{const z=[].concat(v);return `<span class="ct${z.length>1?' ch':''}">${ic(CT[k][0])}${CT[k][1]} <b>${z.join(' → ')}</b></span>`}).join('')}</div>`;
+const exb=(cards,ct,t)=>`<div class="exs"><h5>Exemplo: o Nordeste</h5><div class="exc">${cards}</div><div><p>${t}</p>${cts(ct)}</div></div>`;
+
+const lk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+/* perguntas que ligam o jogo ao Brasil real: tela final e capítulo "Na aula" */
+const DEB=[
+ ['casas','#2265ad','Mais gente, mais energia','Por que o Sudeste precisou de mais energia que o Norte? Como o crescimento e a distribuição da população podem mudar a matriz energética de um território?','o Sudeste tem 84,8 milhões de habitantes; o Norte, 17,3 milhões.',lk('https://www.ibge.gov.br','IBGE, Censo 2022')],
+ ['eolica','#2b8048','Energia limpa não prejudica ninguém?','No jogo, hidrelétrica, eólica e solar não poluem. E quem mora perto delas? O que essas pessoas podem perder, e quem deveria decidir?','represas alagam terras e deslocam famílias. No Seridó, no RN, há conflitos com parques eólicos por causa de terras, saúde e contratos.',lk('https://periodicos.ufrn.br/revenspesextgestao/article/view/45681','estudo da UFRN, 2026')],
+ ['ventos','#c8691b','Por que jogar energia fora?','No jogo, a energia que ninguém compra se perde. Na vida real, o Nordeste também perde energia do vento e do sol. Por quê? O que resolveria?','de janeiro a agosto de 2026, o Brasil deixou de usar cerca de 1/5 da energia que suas usinas eólicas e solares podiam gerar. Mais de 80% dessa perda foi no Nordeste.',lk('https://canalsolar.com.br/cortes-de-geracao-solar-aumentam/','Canal Solar, com dados do ONS')],
+ ['hidro','#1f7fb0','Grandes rios, cidades a diesel','O Norte tem algumas das maiores hidrelétricas do país. Por que muitas cidades da Amazônia ainda dependem de geradores a diesel?','no fim de 2025, 160 sistemas elétricos, quase todos na Amazônia, estavam fora da rede nacional. Eles atendem 1,9 milhão de pessoas, e a maioria usa diesel.',`${lk('https://brasilenergia.com.br/brasilenergia/amazonia-energia/em-tres-estados-as-estrategias-para-substituir-o-diesel','Brasil Energia, com dados da EPE')} e ${lk('https://www.climatepolicyinitiative.org/pt-br/publication/rios-de-diesel-na-amazonia-legal-por-que-a-regiao-com-as-maiores-hidreletricas-do-pais-depende-de-combustivel-caro-e-poluente/','CPI/PUC-Rio')}`]
+];
+const debHTML=()=>`<div class="dbs">${DEB.map(([d,c,t,q,f,src])=>`<article class="db" style="--c:${c}">${dw(d)}<div><h4>${t}</h4><p>${q}</p><p class="real"><b>Na vida real:</b> ${f} <span>Fonte: ${src}.</span></p></div></article>`).join('')}</div>`;
+/* capítulo "Na aula": habilidades da BNCC, em resumo e no texto completo */
+const BNCC=[
+ ['Ciências da Natureza','#2b8048',[
+  ['EM13CNT106','eolica','Comparar formas de gerar, distribuir e consumir energia elétrica, com seus custos e impactos.','a cada compra, o grupo pesa preço, energia, poluição e risco.','Avaliar, com ou sem o uso de dispositivos e aplicativos digitais, tecnologias e possíveis soluções para as demandas que envolvem a geração, o transporte, a distribuição e o consumo de energia elétrica, considerando a disponibilidade de recursos, a eficiência energética, a relação custo/benefício, as características geográficas e ambientais, a produção de resíduos e os impactos socioambientais e culturais.'],
+  ['EM13CNT309','carvao','Discutir a dependência de recursos não renováveis e as alternativas a eles.','o carvão é a usina mais barata, mas enche o termômetro de todos.','Analisar questões socioambientais, políticas e econômicas relativas à dependência do mundo atual em relação aos recursos não renováveis e discutir a necessidade de introdução de alternativas e novas tecnologias energéticas e de materiais, comparando diferentes tipos de motores e processos de produção de novos materiais.']]],
+ ['Matemática','#2265ad',[
+  ['EM13MAT106','seca','Fazer escolhas levando em conta os riscos e as probabilidades.','pagar ou não a Apólice depende da chance de a carta sair.','Identificar situações da vida cotidiana nas quais seja necessário fazer escolhas levando-se em conta os riscos probabilísticos (usar este ou aquele método contraceptivo, optar por um tratamento médico em detrimento de outro etc.).'],
+  ['EM13MAT312','conta','Calcular probabilidades em sorteios feitos um depois do outro.','a carta que sai não volta ao baralho, então a chance das outras aumenta.','Resolver e elaborar problemas que envolvem o cálculo de probabilidade de eventos em experimentos aleatórios sucessivos.']]],
+ ['Ciências Humanas','#a8551a',[
+  ['EM13CHS304','casas','Analisar os impactos de decisões de governos, empresas e pessoas.','cada jogador governa um estado, e a poluição de um atinge todos.','Analisar os impactos socioambientais decorrentes de práticas de instituições governamentais, de empresas e de indivíduos, discutindo as origens dessas práticas, selecionando, incorporando e promovendo aquelas que favoreçam a consciência e a ética socioambiental e o consumo responsável.'],
+  ['EM13CHS306','troca','Comparar formas de usar os recursos naturais e buscar a sustentabilidade.','no fim, a turma compara o caminho de cada estado.','Contextualizar, comparar e avaliar os impactos de diferentes modelos socioeconômicos no uso dos recursos naturais e na promoção da sustentabilidade econômica e socioambiental do planeta (como a adoção dos sistemas da agrobiodiversidade e agroflorestal por diferentes comunidades, entre outros).']]]
+];
+const bnccHTML=()=>`<section id="r-aul"><h3>Na aula: o que o jogo ensina</h3><p class="sub">Habilidades do Ensino Médio da BNCC (Base Nacional Comum Curricular) que aparecem na partida.</p>
+ <div class="bns">${BNCC.map(([a,c,h])=>`<div class="bna" style="--c:${c}"><h4>${a}</h4>${h.map(([k,d,t,j])=>`<article class="bn">${dw(d)}<div><b>${k}</b><p>${t}</p><p class="jg"><b>No jogo:</b> ${j}</p></div></article>`).join('')}</div>`).join('')}</div>
+ <p>O jogo também trabalha três competências gerais: argumentação (7), empatia e cooperação (9), responsabilidade e cidadania (10).</p>
+ <details><summary>Texto completo das habilidades</summary><dl class="bnt">${BNCC.flatMap(x=>x[2]).map(([k,,,,f])=>`<dt>${k}</dt><dd>${f}</dd>`).join('')}</dl><p>Fonte: ${lk('https://basenacionalcomum.mec.gov.br','Base Nacional Comum Curricular, do MEC')}.</p></details>
+ <h4 style="margin-top:30px">Perguntas para o debate</h4><p>As três perguntas de fechamento aparecem no fim da partida. Estas quatro ligam o jogo ao Brasil real.</p>${debHTML()}</section>`;
+
+function rulesHTML(){
+ const C=ctx(),{rv,ks,n,R,L}=C,lp=limPer(rv),coin=ic('i-coin'),bolt=ic('i-bolt'),cloud=ic('i-cloud'),home=ic('i-home'),blk=ic('i-out'),sh=ic('i-shield');
+ const eff=effCost('NE',rv),effS=ks.includes('S')?` (Sul: ${effCost('S',rv)})`:'';
+ const c0=cash0('NE',rv),c1=c0-3-4,c2=c1+4,c3=c2-eff,c4=c3-2,po=pollPts(9,rv);
+ const step=(i,name,time,body,ex)=>`<section class="rs" id="r-p${i}"><header><i>${i}</i><h4>${name}</h4>${time?`<span>${time}</span>`:''}${C.ph===i?'<em>vocês estão aqui</em>':''}</header>${body}${ex}</section>`;
+ const zb=[35,25,25,15].map((w,i)=>`<b class="z${i}" style="width:${w}%"></b>`).join('');
+
+ const obj=`<section class="r-obj" id="r-obj"><h3>Abasteça seu estado sem estourar o clima de todos</h3><p>Cada jogador governa uma região do Brasil durante ${R} rodadas. Toda usina tem preço, poluição e risco.</p>
+ <div class="g3">
+  <article class="bx"><div class="fg"><div class="pairs">${home.repeat(7)}${bolt.repeat(6)}${blk}</div></div><div><h4>Atenda à demanda</h4><p>Cada casa precisa de 1 raio de energia. Cada energia que faltar vira uma <b>Ficha de Apagão</b>.</p></div></article>
+  <article class="bx"><div class="fg"><div class="tmb"><span>${ic('i-therm')}<span class="red">${L} = colapso</span></span><i>${zb}</i><span><span>0</span><span>${L}</span></span></div></div><div><h4>Cuidem do termômetro</h4><p>A poluição de todos vai para o mesmo termômetro. Se ele chegar a <b>${L}</b>, todos perdem.</p></div></article>
+  ${C.coop?`<article class="bx"><div class="fg"><div class="eq"><span>${blk.repeat(3)}</span><b>dá para seguir</b><span>${blk.repeat(4)}</span><b class="bad">crise</b></div></div><div><h4>Ninguém fica para trás</h4><p>No modo cooperativo, <b>todos vencem ou todos perdem</b>. Um estado com 4 apagões derruba o grupo.</p></div></article>`
+  :`<article class="bx"><div class="fg"><div class="eq"><span>${coin}</span><b>+1 ponto</b><span>${rv>=3?cloud+cloud:cloud}</span><b>−1 ponto</b><span>${blk}</span><b>−3 pontos</b></div></div><div><h4>Termine com mais pontos</h4><p>Moedas valem pontos. Poluição e apagões tiram. ${C.out?'Quem termina com 4 apagões ou mais não vence.':'Com 4 apagões ou mais, não dá para vencer.'}</p></div></article>`}
+ </div>
+ <ul class="keys"><li>${coin}<b>Moeda</b>paga tudo no jogo</li><li>${bolt}<b>Energia</b>o que as usinas geram</li><li>${home}<b>Demanda</b>a energia de que o estado precisa</li><li>${cloud}<b>Poluição</b>esquenta o termômetro</li><li>${blk}<b>Apagão</b>energia que faltou</li><li>${sh}<b>Apólice</b>seguro de uma usina</li></ul></section>`;
+
+ const mont=`<section id="r-mon"><h3>Montagem: prepare seu estado</h3><p class="sub">Só na rodada 1${C.tm?', em até 3 minutos por jogador':''}.</p>
+ <h4>1. Veja o que seu estado tem</h4>
+ <div class="stcs" style="--n:${n}">${ks.map(k=>{const s=ST[k],t=k==='S'?'eff':Object.keys(s.disc)[0],a=t==='eff'?eff:PL[t].cost,b=t==='eff'?effCost('S',rv):s.disc[t];return `<div class="stc" style="--c:${s.c}"><b>${s.n}</b><div><span>${coin} ${cash0(k,rv)}</span><span>${home} ${s.dem}</span><span class="pop">${ic('i-pop').repeat(s.pop)}</span></div><p>${dw(t)}<span>${t==='eff'?'Eficiência':PL[t].n} custa <b>${b}</b> em vez de ${a}</span></p></div>`}).join('')}</div>
+ <p class="leg"><span>${coin} moedas iniciais</span><span>${home} demanda</span><span>${ic('i-pop')} população: aumento da demanda na Onda de Calor</span></p>
+ <h4 style="margin-top:22px">2. Compre suas primeiras usinas</h4><p>Você tem 4 espaços para usinas e 2 para eficiência. Compre quantas quiser e puder pagar. Tente fazer a energia alcançar a demanda.</p>
+ ${exb(mc('carvao',{tag:bolt+4})+mc('eolica',{tag:bolt+3})+'<span class="mc void">espaço livre</span><span class="mc void">espaço livre</span>',{c:[c0,c1],e:[0,7],d:7},`Compra carvão por 3 moedas e eólica por 4. A energia (4 + 3 = 7) cobre a demanda, que é 7.`)}</section>`;
+
+ const gr=rv>=2?`<h4 style="margin-top:20px">A demanda também cresce</h4><p>Com o tempo, o estado consome mais energia. Nas rodadas em laranja, a demanda sobe 1 até o fim do jogo.</p><div class="fg"><div class="gro" style="--r:${R}"><small></small>${Array.from({length:R},(_,i)=>`<small>Rod. ${i+1}</small>`).join('')}${ks.map(k=>`<b><i class="dot" style="--c:${ST[k].c}"></i>${ST[k].n}</b>${Array.from({length:R},(_,i)=>`<span class="${gstep(k,i+1,rv)>0?'up':''}">${ST[k].dem+grow(k,i+1,rv)}</span>`).join('')}`).join('')}</div></div>`:'';
+ const p0=step(0,'Renda','a partir da rodada 2',`<div class="fg"><span class="pst" style="--c:#1f63ad">${dw('banco')}Banco</span>${ar()}<span>${coin.repeat(4)}</span>${ar()}<span class="pst" style="--c:#c8691b">${dw('casas')}Cada estado</span></div><p>Cada estado recebe <b>4 moedas</b>.</p>${gr}`,
+  exb(mc('carvao')+mc('eolica'),{c:[c1,c2],e:7,d:7},'Começa a rodada 2. O Nordeste recebe 4 moedas.'));
+ const tile=(f,t,p)=>`<div class="tile"><div>${f}</div><p><b>${t}</b>${p}</p></div>`;
+ const p1=step(1,'Planejamento',C.tm?'60 segundos por jogador':'',`${C.bol?`<div class="fg"><div class="grp"><span class="mc" style="--c:#2265ad"><b>Seca Histórica</b>${dw('seca')}</span><span class="mc" style="--c:#2f8f4e"><b>Ventos Fortes</b>${dw('ventos')}</span></div><div style="max-width:36ch"><b>Boletim Meteorológico</b><br>Antes de planejar, vejam as duas próximas cartas. O evento será uma delas.</div></div>`:''}
+ <div class="pick"><div><h5>Faça no máximo uma destas construções</h5><div class="tiles">
+ ${tile(mc('eolica',{tag:coin+5})+ar()+'<span class="mc void" style="min-height:96px">espaço livre</span>','Comprar usina','Pague e ocupe um espaço livre.')}
+ ${tile(mc('carvao',{off:1,tag:ic('i-no')})+ar()+mc('solar',{tag:coin+5}),'ou trocar usina','A antiga sai sem devolver moedas.')}
+ ${tile(mc('eff',{tag:coin+eff})+ar()+`<span class="big7">${home}−1</span>`,'ou comprar Eficiência',`A demanda cai 1 para sempre. Custa ${eff}${effS}. Até 2 por estado.`)}
+ </div></div><div><h5>E quantas Apólices quiser</h5>${tile(mc('hidro',{sh:1,tag:coin+2,w:112}),'Fazer seguro','Protege uma usina só nesta rodada. Carvão e gás não têm seguro.')}</div></div>
+ <p>Ninguém é obrigado a comprar. Na rodada 1, vale a Montagem: sem limite de construções.</p>`,
+  exb(mc('carvao')+mc('eolica')+mc('eff'),{c:[c2,c3],e:7,d:[7,6]},`Usa a construção da rodada para comprar Eficiência por ${eff}. Decide <b>não</b> pagar 1 moeda pela Apólice da eólica.`));
+ const p2=step(2,'Evento','',`<div class="fg"><div class="grp">${C.bol?`<span class="mc" style="--c:#2265ad"><b>Seca Histórica</b>${dw('seca')}</span><span class="mc" style="--c:#2f8f4e"><b>Ventos Fortes</b>${dw('ventos')}</span>${ar()}<span class="lab">${coin} moeda</span>`:`<span class="evb"><b>Evento</b></span>`}${ar()}<span class="mc" style="--c:#2265ad"><b>Seca Histórica</b>${dw('seca')}</span></div>${ar('dn')}<div class="out"><div>${mc('hidro',{off:1,tag:bolt+0})}<span><b>Sem Apólice</b>A hidrelétrica gera 0 nesta rodada.</span></div><div>${mc('hidro',{sh:1,tag:bolt+4})}<span><b>Com Apólice</b>A seguradora paga a energia que faltou: conta como 4.</span></div></div></div>
+ <p>${C.bol?'O Cronometrista lança a moeda: cara vale a primeira carta, coroa vale a segunda. A outra vai para o fundo do baralho.':'O Cronometrista vira a carta de cima do baralho. Esse papel passa de jogador em jogador.'} O efeito dura só esta rodada. Cartas de seca, vento e areia só atingem quem tem aquela usina.</p>`,
+  exb(mc('carvao',{tag:bolt+4})+mc('eolica',{off:1,tag:bolt+0}),{c:c3,e:[7,4],d:6},'Sai a Calmaria: sem vento, a eólica gera 0. Agora faltam 2 de energia.'));
+ const p3=step(3,'Negociação',C.tm?'45 segundos':'',`<div class="fg"><span class="pst" style="--c:#7a3d9f">${dw('casas')}Sobrou energia</span><div class="swp"><span>${bolt}${bolt}${ar()}</span><span>${ar('rev')}${coin.repeat(3)}</span></div><span class="pst" style="--c:#c8691b">${dw('casas')}Faltou energia</span></div>
+ <p>Conversem, vendam, troquem ou doem. Só vale o que for entregue na hora. Cada energia recebida evita 1 apagão.</p>
+ <div class="yn"><div style="--c:#2f8f4e">${ic('i-ok')}<span><b>Pode passar:</b> moedas e a energia que sobra da sua demanda.</span></div><div style="--c:#c63b32">${ic('i-no')}<span><b>Não pode passar:</b> poluição, apagões, usinas e Apólices.</span></div></div>
+ ${C.fundo?`<h4 style="margin-top:20px">Fundo Mútuo</h4><div class="fg"><div class="grp"><span>${coin}${coin}</span><span class="lab">no pote do grupo</span></div>${ar()}<div class="grp"><span class="lab">apagam</span>${blk}<span class="lab">1 apagão</span></div></div><p>Na Negociação, qualquer um pode pôr moedas no pote. Na Apuração, o grupo decide de quem apagar os apagões.${C.coop?'':' No fim, a sobra é dividida em partes iguais.'}</p>`:''}`,
+  exb(mc('carvao',{tag:bolt+4})+mc('eolica',{off:1,tag:bolt+0}),{c:[c3,c4],e:[4,5],d:6},'Compra 1 de energia de outro estado por 2 moedas. Ainda falta 1.'));
+ const li=(a,i,t,s,q)=>`<li><i>${a}</i>${ic(i)}<span><b>${t}</b><small>${s}</small></span><q>${q}</q></li>`;
+ const p4=step(4,'Apuração','',`<ul class="aps"><li class="hd"><span></span><span></span><span></span><q>Exemplo: o Nordeste</q></li>
+ ${li('a','i-coin','Pague o evento','Só a Taxa de Carbono e a Crise do Gás cobram moedas.','Calmaria não cobra')}
+ ${li('b','i-bolt','Some sua energia','O que as usinas geraram, mais o que comprou, menos o que vendeu.','4 + 0 + 1 = 5')}
+ ${li('c','i-home','Calcule sua demanda',`${rv>=2?'A demanda do estado, mais o crescimento':'A demanda do estado'}, menos 1 por Eficiência. Na Onda de Calor, mais a população.`,'7 − 1 = 6')}
+ ${li('d','i-out','Conte os apagões','Cada energia que faltou é 1 Ficha de Apagão. A que sobrou se perde.','6 − 5 = 1 apagão')}
+ ${li('e','i-cloud','Pegue a poluição','2 fichas por usina a carvão e 1 por usina a gás, toda rodada.','carvão: +2')}
+ ${li('f','i-therm','Suba o termômetro',`Some a poluição de todos. Se chegar a ${L}, o jogo acaba e todos perdem.`,'+2, mais a dos outros')}</ul>
+ ${C.out?`<h4 style="margin-top:20px">Em crise? Dá para sair</h4><div class="fg"><div class="grp"><span>${coin.repeat(OUTC)}</span><span class="lab">ao Banco</span></div>${ar()}<div class="grp"><span class="lab">apagam</span>${blk}<span class="lab">1 apagão</span></div></div><p>Quem tem 4 apagões ou mais pode pagar ${OUTC} moedas para eliminar 1 apagão, até ficar com 3. Vale também na última rodada.</p>`:''}
+ <p>As Apólices voltam ao Banco, e o preço delas não é devolvido. Começa a próxima rodada.</p>`,
+  `<div class="exs"><h5>E se o Nordeste tivesse pago a Apólice?</h5><div class="exc">${mc('eolica',{sh:1,tag:bolt+3})}</div><div><p>Por 1 moeda, a eólica contaria como 3 de energia. Daria 4 + 3 = 7: nenhum apagão, e sem precisar comprar energia.</p></div></div>`);
+ const loop=[['Renda','banco'],['Planejamento','eolica'],['Evento','seca'],['Negociação','troca'],['Apuração','conta']];
+ const rod=`<section id="r-rod"><h3>A rodada: sempre cinco passos</h3><p class="sub">Joguem ${R} rodadas. A primeira não tem Renda: começa na Montagem.</p>
+ <ol class="loop">${loop.map(([t,d],i)=>`<li class="${C.ph===i?'now':''}"><button data-a="rgo" data-v="r-p${i}">${dw(d)}<span><i>${i}</i>${t}</span></button></li>`).join('')}</ol>${p0}${p1}${p2}${p3}${p4}</section>`;
+
+ const RK={carvao:'Taxa de Carbono (2 cartas).',gas:'Crise do Gás (1 carta) e Taxa de Carbono (2).',hidro:'Seca Histórica (2 cartas).',eolica:'Calmaria (1 carta). Ventos Fortes dão +1.',solar:'Tempestade de Areia (1 carta).'};
+ const usi=`<section id="r-usi"><h3>As usinas: nenhuma é perfeita</h3><p class="sub">Energia e poluição contam toda rodada. O seguro é pago por rodada.</p><div class="ucs">${PT.map(t=>{const d=PL[t],dk=ks.filter(k=>ST[k].disc[t]);return `<article class="uc" style="--c:${d.c};--tc:${d.tc||'#fff'}"><b>${d.n}</b>${dw(t)}<dl><div>${coin}<dt>Preço</dt><dd>${d.cost}</dd></div><div>${bolt}<dt>Energia</dt><dd>${d.e}</dd></div><div>${cloud}<dt>Poluição</dt><dd>${d.p}</dd></div><div>${sh}<dt>Seguro</dt><dd>${d.prem||'não há'}</dd></div></dl><p><b>Risco:</b> ${RK[t]}${dk.length?` <b>${dk.map(k=>`${ST[k].n} paga ${ST[k].disc[t]}`).join(', ')}.</b>`:''}</p></article>`}).join('')}
+ <article class="uc" style="--c:${EFF.c}"><b>Eficiência energética</b>${dw('eff')}<dl><div>${coin}<dt>Preço</dt><dd>${eff}</dd></div><div>${home}<dt>Demanda</dt><dd>−1</dd></div><div>${cloud}<dt>Poluição</dt><dd>0</dd></div><div>${sh}<dt>Seguro</dt><dd>não há</dd></div></dl><p><b>Risco:</b> nenhum. Máximo de 2 por estado.${ks.includes('S')?` <b>Sul paga ${effCost('S',rv)}.</b>`:''}</p></article></div></section>`;
+
+ const ET={seca:'Hidrelétricas geram 0.',tempestade:'Usinas solares geram 0.',calmaria:'Parques eólicos geram 0.',taxa:'Pague 1 moeda a cada 2 Fichas de Poluição que já juntou.',calor:'A demanda sobe 1, 2 ou 3: é a população do seu estado.',crise:'Pague 2 moedas por usina a gás.',ventos:'Parques eólicos geram 1 a mais.',normal:'Nada acontece.'};
+ const mm=t=>`<span>${dw(t)}${PL[t].s}</span>`;
+ const eve=`<section id="r-eve"><h3>As 12 cartas de evento</h3><p class="sub">Todos sabem o que há no baralho. Ninguém sabe a ordem.</p><div class="evs">${EVO.map(t=>{const e=EV[t];return `<article class="ev2" style="--c:${e.c}"><b>${e.n}<i>${DECK.filter(x=>x===t).length}×</i></b>${dw(t)}<p>${ET[t]}</p><small>${e.seg===true?`${sh}Apólice protege`:e.seg===false?`${ic('i-no')}Não tem seguro`:''}</small></article>`}).join('')}</div>
+ <h4 style="margin-top:26px">Matriz de risco</h4><p>Probabilidade é quantas cartas atingem a fonte. Impacto é o tamanho do estrago de uma carta.</p>
+ <div class="mtx"><div class="h"></div><div class="h">Impacto baixo</div><div class="h">Impacto médio</div><div class="h">Impacto alto</div>
+ <div class="h">Prob. baixa</div><div class="m0"></div><div class="m1">${mm('eolica')}${mm('solar')}</div><div class="m2"></div>
+ <div class="h">Prob. média</div><div class="m1"></div><div class="m2">${mm('carvao')}</div><div class="m3">${mm('hidro')}</div>
+ <div class="h">Prob. alta</div><div class="m2">${mm('gas')}</div><div class="m3"></div><div class="m3"></div></div></section>`;
+
+ const ct=2*R*n,mx=Math.max(ct,L),bar=(v,txt)=>ks.map(k=>`<b style="--c:${ST[k].c};width:calc(${v/mx*100}% - 3px)">${txt}</b>`).join('');
+ const brs=`<div class="fg"><div class="brs"><div><p><span>O clima aguenta <b>${lp} por estado</b></span><b>${L}</b></p><i>${bar(L/n,L/n)}</i></div><div class="coal"><p><span>Uma usina a carvão por estado, o jogo todo</span><b class="${ct>=L?'bad':''}">${ct}${ct>=L?': colapso':''}</b></p><i>${bar(2*R,2*R)}</i></div></div></div>`;
+ const fim=`<section id="r-fim"><h3>Fim de jogo: quem ganha</h3><p class="sub">O jogo acaba depois da rodada ${R}, ou antes, se houver colapso.</p>
+ <div class="g3"><article class="bx"><div class="fg"><div class="tmb"><i>${zb}</i><span><span></span><span class="red">${ic('i-therm')} ${L}</span></span></div></div><div><h4>Colapso</h4><p>O termômetro chegou a ${L}. <b>Todos perdem</b>, na hora.</p></div></article>
+ <article class="bx"><div class="fg"><span>${blk.repeat(4)}</span></div><div><h4>Crise</h4><p>${C.coop?'Um estado terminou com 4 apagões ou mais. <b>Todos perdem.</b>':'Seu estado terminou com 4 apagões ou mais. <b>Você não pode vencer.</b> '+(C.out?`Antes do fim, dá para sair pagando ${OUTC} moedas por apagão. `:'')+'Se todos estiverem em crise, todos perdem.'}</p></div></article>
+ <article class="bx"><div class="fg"><svg class="ic" style="width:96px;height:96px" aria-hidden="true"><use href="#i-cup"/></svg></div><div><h4>Vitória</h4><p>${C.coop?'Sem colapso e sem estado em crise, <b>todos vencem juntos</b>. Não há ranking.':'Sem colapso e sem crise, vence quem tem <b>mais pontos</b>.'}</p></div></article></div>
+ ${C.coop?'':`<h4 style="margin-top:26px">Conte seus pontos</h4><div class="fg sc"><div>${coin}<b>15</b><small>moedas</small></div><u>−</u><div>${cloud}<b>${po}</b><small>${rv>=3?'metade de 9 fichas':'9 fichas'}</small></div><u>−</u><div>${blk}<b>3</b><small>1 apagão × 3</small></div><u>=</u><div class="tot"><svg class="ic" style="visibility:hidden"></svg><b>${15-po-3}</b><small>pontos</small></div></div>
+ <p>${rv>=3?'Cada 2 Fichas de Poluição tiram 1 ponto, arredondando para baixo. No termômetro, todas contam: quem polui paga só uma parte, e o resto cai sobre todos. ':''}<b>Empate:</b> vence quem poluiu menos; depois, quem teve menos apagões. Se ainda empatar, dividem a vitória.</p>`}
+ <h4 style="margin-top:26px">Quanta poluição cabe no termômetro</h4>${brs}${ct>=L?'<p>Se ninguém largar o carvão, o termômetro estoura. Alguém precisa ceder, e o grupo pode negociar quem.</p>':''}</section>`;
+
+ const q=(i,t,s)=>`<div>${ic(i)}<span><b>${t}</b>${s}</span></div>`;
+ const duv=`<section id="r-duv"><h3>Dúvidas comuns</h3><div class="qa">
+ ${q('i-coin','Não consigo pagar o evento. E agora?','Pague o que tiver e pegue 1 Ficha de Apagão por moeda que faltou.')}
+ ${C.out?q('i-out','Cheguei a 4 apagões. Já perdi?',`Ainda não. No fim da Apuração, pague ${OUTC} moedas para cada apagão que quiser eliminar. Com 3, você volta à disputa.`):''}
+ ${q('i-bolt','Posso guardar energia para depois?','Não. O que sobra se perde no fim da rodada. Venda na Negociação.')}
+ ${q('i-shield','Fiz seguro e nada aconteceu. Recebo de volta?','Não. Você comprou tranquilidade por uma rodada.')}
+ ${q('i-no','Meus 4 espaços estão ocupados. Posso comprar?','Só trocando: escolha uma usina para sair. Ela não devolve moedas.')}
+ ${q('i-home','A Eficiência acaba?','Não. Ela desconta 1 da demanda até o fim do jogo.')}
+ ${q('i-ok','Prometi energia para a próxima rodada. Vale?','Só vale o que é entregue na hora. Promessa não obriga ninguém.')}</div>
+ <details><summary>Sobre o jogo neste aparelho</summary><ul><li>Os estados planejam um de cada vez, e tudo fica à vista de todos, como na mesa.</li>${C.tm?'<li>O cronômetro só avisa: quando o tempo acaba, ele fica vermelho e o grupo decide quando seguir.</li>':''}<li>A partida é salva neste navegador a cada ação. Se a página recarregar, o jogo volta de onde parou.</li><li>Jogadores do computador vendem energia por 2 moedas cada e não doam moedas.</li><li>Turma grande: joguem em times de 2 ou 3 alunos por estado.</li><li>Cada painel de estado guarda uma planilha de apuração, com uma linha por rodada.</li></ul></details>
+ <details><summary>Fontes para conferir os dados reais</summary><p>Os números do jogo são simplificados para fins didáticos e não reproduzem valores reais do setor elétrico. Os dados reais estão em:</p><ul>
+ <li>Participação de cada fonte na matriz elétrica: <a href="https://www.epe.gov.br" target="_blank" rel="noopener">Balanço Energético Nacional (BEN), da EPE</a>.</li><li>Consumo de energia por região${rv>=2?' e quanto ele cresce':''}: Anuário Estatístico de Energia Elétrica, também da EPE.</li><li>Geração por fonte, crise hídrica de 2021 e troca de energia entre regiões: <a href="https://www.ons.org.br" target="_blank" rel="noopener">ONS</a>.</li><li>Preços dos leilões de energia: <a href="https://www.gov.br/aneel" target="_blank" rel="noopener">ANEEL</a> e <a href="https://www.ccee.org.br" target="_blank" rel="noopener">CCEE</a>.</li><li>População por região: <a href="https://www.ibge.gov.br" target="_blank" rel="noopener">Censo 2022, do IBGE</a>.</li><li>Emissões por fonte (o carvão emite cerca do dobro do gás por energia gerada): <a href="https://www.ipcc.ch" target="_blank" rel="noopener">IPCC, Sexto Relatório de Avaliação (AR6)</a>.</li>${C.fundo?'<li>Risco de seca dividido entre as hidrelétricas, parecido com o Fundo Mútuo: Mecanismo de Realocação de Energia (MRE), na CCEE.</li>':''}</ul></details></section>`;
+
+ const hero=`<svg class="hero" viewBox="0 0 1000 235" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sk1)"/><stop offset="1" style="stop-color:var(--sk2)"/></linearGradient></defs><rect width="1000" height="235" fill="url(#hs)"/><path d="M0 178C120 120 230 140 340 162S560 108 700 152s220-22 300 0v83H0z" style="fill:var(--hl1)"/><path d="M0 200c200-14 360 4 520-2s320-10 480 2v35H0z" style="fill:var(--hl2)"/>${[['hidro',10,92,170],['gas',190,104,160],['carvao',330,84,182],['eolica',500,66,200],['casas',672,98,165],['solar',838,102,155]].map(([t,x,y,w])=>`<use href="#d-${t}" x="${x}" y="${y}" width="${w}" height="${w*.75}"/>`).join('')}</svg>`;
+ return hero+obj+mont+rod+usi+eve+fim+duv+bnccHTML();
+}
+const RCH=[['r-obj','Objetivo'],['r-mon','Montagem'],['r-rod','A rodada'],['r-usi','Usinas'],['r-eve','Eventos'],['r-fim','Fim de jogo'],['r-duv','Dúvidas'],['r-aul','Na aula']];
+function rulesNav(){
+ const b=$('#rules-b'),top=b.getBoundingClientRect().top;let on=RCH[0][0];
+ if(b.scrollTop+b.clientHeight>=b.scrollHeight-4)on=RCH[RCH.length-1][0];else RCH.forEach(([id])=>{if(document.getElementById(id).getBoundingClientRect().top-top<b.clientHeight*.35)on=id});
+ document.querySelectorAll('#rules-n button').forEach(x=>{const y=x.dataset.v===on;if(x.classList.contains('on')!==y){x.classList.toggle('on',y);if(y){const n=$('#rules-n');n.scrollLeft=x.offsetLeft-n.offsetLeft-(n.clientWidth-x.offsetWidth)/2}}});
+}
+function openRules(){
+ const C=ctx(),d=$('#rules'),b=$('#rules-b');
+ $('#rules-v').innerHTML=`<b>${VN[C.rv]}</b>${C.n} jogadores, ${C.R} rodadas${C.coop?', cooperativo':''}`;
+ $('#rules-n').innerHTML=RCH.map(([id,t])=>`<button data-a="rgo" data-v="${id}">${t}</button>`).join('');
+ b.innerHTML=rulesHTML();
+ try{d.showModal()}catch(e){d.setAttribute('open','')}
+ b.scrollTop=0;rulesNav();
+}
+
+/* ---------- actions ---------- */
+const snap=()=>ui.undo.push({i:G.order[G.ti],p:JSON.stringify(cur()),L:G.log.length});
+const num=id=>{const v=Math.floor(Number($(id)?.value)||0);return v>0?v:0};
+const A={
+ rules(){openRules();return 1},
+ rgo(v){const b=$('#rules-b'),e=document.getElementById(v);if(e)b.scrollTo({top:b.scrollTop+e.getBoundingClientRect().top-b.getBoundingClientRect().top-(v==='r-obj'?b.clientHeight:0),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return 1},
+ rclose(){const d=$('#rules');if(d.close)d.close();else d.removeAttribute('open');return 1},
+ new(){ui.ask=true},
+ no(){ui.ask=false},
+ yes(){ui.ask=false;G=null;ui.tEnd=0;try{localStorage.removeItem(KEY)}catch(e){}},
+ n(v){setup.n=+v},
+ who(v){const[i,b]=v.split(':');setup.ps[+i].bot=b==='1'},
+ draw(){const s=shuffle(SK.slice());setup.ps.forEach((p,i)=>{p.st=s[i]})},
+ start(){newGame()},
+ again(){if(G)setup.opts.rv=G.opts.rv;newGame()},
+ resume(){const g=loadSaved();if(g)restore(g)},
+ rv(v){setup.opts.rv=[1,2,3].includes(+v)?+v:3},
+ setup(){G=null;ui.tEnd=0;try{localStorage.removeItem(KEY)}catch(e){}},
+ plan(){enterPhase(1)},
+ buy(t){const p=cur(),c=cost(p,t),r1=G.round===1;if(p.cash<c||(!r1&&p.built))return;
+  if(t==='eff'){if(p.eff>=2)return;snap();p.eff++;log(`${who(p)} comprou Eficiência (−${c})`)}
+  else if(ui.swap!=null&&!r1){const o=p.plants[ui.swap];if(!o)return;snap();p.plants[ui.swap]={t,ins:false};log(`${who(p)} trocou ${PL[o.t].s} por ${PL[t].s} (−${c})`)}
+  else{if(p.plants.length>=4)return;snap();p.plants.push({t,ins:false});log(`${who(p)} comprou ${PL[t].s} (−${c})`)}
+  p.cash-=c;if(!r1)p.built=true;ui.swap=null},
+ swap(v){if(G.round===1||cur().built)return;ui.swap=ui.swap===+v?null:+v},
+ ins(v){const p=cur(),x=p.plants[+v],d=x&&PL[x.t];if(!d||!d.prem||x.ins||p.cash<d.prem)return;snap();x.ins=true;p.cash-=d.prem;log(`${who(p)} fez Apólice ${d.ap} para ${d.s} (−${d.prem})`)},
+ undo(){const s=ui.undo.pop();if(!s)return;G.players[s.i]=JSON.parse(s.p);G.log.length=s.L;ui.swap=null},
+ done(){G.ti++;ui.undo=[];ui.swap=null;advanceBots()},
+ flip(){if(G.shown)return;
+  if(G.fc){const i=Math.random()<.5?0:1;G.coin=i;G.ev=G.fc[i];G.deck.push(G.fc[1-i]);G.fc=null}
+  else{G.ev=G.deck.shift();ui.anim=true}
+  G.shown=true;G.drawn.push({id:G.ev,r:G.round});
+  log(`Evento: ${EV[G.ev].n}${G.coin!=null?` (moeda: ${G.coin?'coroa':'cara'})`:''}`)},
+ neg(){enterPhase(3)},
+ deal(){
+  const a=G.players[+$('#d-a').value],b=G.players[+$('#d-b').value];ui.da=a.id;ui.db=b.id;
+  const am=num('#d-am'),ae=num('#d-ae'),bm=num('#d-bm'),be=num('#d-be');
+  const chk=(x,xm,xe,ym)=>{const n=ST[x.st].n;
+   if(xm>x.cash)return `${n} só tem ${x.cash} ${moe(x.cash)}.`;
+   if(xe>surplus(x))return `${n} tem ${surplus(x)} de Energia excedente.`;
+   if(x.bot&&xm)return `O computador (${n}) não doa moedas.`;
+   if(x.bot&&xe&&ym<2*xe)return `O computador (${n}) vende Energia por 2 moedas cada: pede ${2*xe}.`;
+   return ''};
+  ui.ferr='';ui.err=a===b?'Escolha dois estados diferentes.':!(am+ae+bm+be)?'Nada a transferir.':chk(a,am,ae,bm)||chk(b,bm,be,am);
+  if(ui.err)return;
+  a.cash+=bm-am;b.cash+=am-bm;a.sent+=ae;b.recv+=ae;b.sent+=be;a.recv+=be;G.stx.te+=ae+be;G.stx.tm+=am+bm;
+  const give=(x,y,m,e)=>[m?`${m} ${moe(m)}`:'',e?`${e} de Energia`:''].filter(Boolean).join(' e ')+` de ${ST[x.st].n} para ${ST[y.st].n}`;
+  const t=[am||ae?give(a,b,am,ae):'',bm||be?give(b,a,bm,be):''].filter(Boolean).join('; ');
+  G.trades.push(t);log(`Acordo: ${t}`)},
+ fund(){const p=G.players[+$('#f-p').value],n=num('#f-n');ui.da=p.id;
+  ui.err='';ui.ferr=!n?'Informe quantas moedas.':p.bot?'O computador não deposita no pote.':n>p.cash?`${ST[p.st].n} só tem ${p.cash} ${moe(p.cash)}.`:'';
+  if(ui.ferr)return;p.cash-=n;G.pot+=n;log(`${who(p)} depositou ${n} no Fundo Mútuo`)},
+ settle(){enterPhase(4)},
+ resc(v){const p=G.players[+v];if(!p||!canOut()||G.phase!==4||G.done||G.collapse||p.bot)return;payOut(p)},
+ mut(v){const p=G.players[+v];if(G.pot<2||p.apag<1)return;G.pot-=2;p.apag--;log(`Fundo Mútuo eliminou 1 apagão de ${who(p)}`)},
+ next(){if(G.collapse||G.round>=G.rounds){finish();return}G.round++;G.ev=null;G.shown=false;G.coin=null;G.res=null;enterPhase(0)}
+};
+function act(a,v){const f=A[a];if(!f)return;const k=key();if(f(v)===1)return;ui.restored=false;save();render();if(key()!==k)window.scrollTo(0,0)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('p-name-')){setup.ps[+t.dataset.i].name=t.value;save()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.id)return;
+ if(t.id.startsWith('p-st-')){const i=+t.dataset.i,v=t.value,j=setup.ps.findIndex((s,k)=>k!==i&&s.st===v);if(j>=0)setup.ps[j].st=setup.ps[i].st;setup.ps[i].st=v;save();render()}
+ else if(t.id.startsWith('o-')){setup.opts[t.id.slice(2)]=t.checked;save();if(t.id==='o-short')render()}
+ else if(t.id==='d-a')ui.da=+t.value;else if(t.id==='d-b')ui.db=+t.value});
+$('#rules-b').addEventListener('scroll',rulesNav,{passive:true});
+$('#rules').addEventListener('click',e=>{if(e.target.id==='rules')A.rclose()});
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k&&ui.open[d.dataset.k]!==d.open){ui.open[d.dataset.k]=d.open;save()}},true);
+addEventListener('pagehide',()=>save());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+function start(d){
+ if(d&&d.setup&&Array.isArray(d.setup.ps))setup=fixSetup(d.setup);
+ const hot=!!(d&&d.G&&d.G.v===1),g=hot?d.G:loadSaved();
+ if(g){restore(g);ui.restored=!hot}
+ render();setInterval(tick,250);
+}
+window.claude?.hot?.snapshot?.(()=>({G,setup}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
