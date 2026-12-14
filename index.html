@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matriz de Risco</title>
-<meta name="claude:search" content="Jogo de cartas e gestão sobre matriz energética, clima e risco, para 2 a 5 jogadores no mesmo aparelho ou contra o computador. Cada jogador governa uma região do Brasil, compra usinas, eficiência e apólices de seguro, enfrenta cartas de evento, acompanha o crescimento da demanda e tenta não estourar o termômetro climático compartilhado. Tem três versões de regras, um livro de regras ilustrado para a versão escolhida e salva a partida no navegador. Parece um jogo de tabuleiro educativo com painéis coloridos, cartas de usina e um termômetro em faixas verde, amarela, laranja e vermelha.">
+<meta name="claude:search" content="Jogo de cartas e gestão sobre matriz energética, clima e risco, para 2 a 5 jogadores no mesmo aparelho ou contra o computador. Cada jogador governa uma região do Brasil, compra usinas, eficiência e apólices de seguro, enfrenta cartas de evento, acompanha o crescimento da demanda e tenta não estourar o termômetro climático compartilhado. Tem um livro de regras ilustrado e salva a partida no navegador. Parece um jogo de tabuleiro educativo com painéis coloridos, cartas de usina e um termômetro em faixas verde, amarela, laranja e vermelha.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -209,7 +209,7 @@ input[type=number]{width:5.2em;text-align:right}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:16px 56px;align-items:start;min-height:135px}
 .lead h2{font-size:32px;font-weight:800;color:var(--bluet)}
 .lead p{margin:6px 0 0;max-width:72ch;font-size:15px;line-height:1.45}
-.ctl{display:grid;grid-template-columns:236px 424px;gap:16px 36px}
+.ctl{display:grid;grid-template-columns:236px;gap:16px 36px}
 .cg{display:grid;gap:7px;align-content:start;justify-items:start}
 .cg>span{font-weight:700}
 .cg small{color:var(--mut);font-size:13px;line-height:1.35}
@@ -218,7 +218,6 @@ input[type=number]{width:5.2em;text-align:right}
 .segm button{flex:1 1 auto;min-height:42px;padding:0 10px;border:0;background:var(--card);font-weight:700;cursor:pointer;font-size:17px;line-height:1.15}
 .segm button+button{border-left:1.5px solid var(--line)}
 .segm button.on{background:var(--blue);color:#fff}
-.segm.wide button{font-size:15px}
 .seats{--alt:468px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 .seat,.vago{border-radius:14px;min-height:var(--alt)}
 .seat{border:1.5px solid var(--line);overflow:hidden;background:var(--card);display:flex;flex-direction:column;font-size:14px;line-height:1.4}
@@ -579,26 +578,24 @@ const PL={
  solar:{n:'Usina solar',s:'Solar',c:'#d9a520',tc:'#2a2000',cost:5,e:3,p:0,prem:1,ev:'tempestade',ap:'Solar',tag:'Renovável',risk:'Tempestade de Areia (1 das 12): gera 0. Segurável.'}
 };
 const PT=['carvao','gas','hidro','eolica','solar'];
-const EFF={c:'#4f8a2b',cost:3};
+const EFF={c:'#4f8a2b',cost:2};
 const ST={
- NE:{n:'Nordeste',c:'#c8691b',dem:7,pop:2,cash:10,disc:{eolica:4},adv:'Parque Eólico custa 4 (em vez de 5).',d:'Ventos constantes e muito sol. O RN é um dos maiores produtores eólicos do país.'},
+ NE:{n:'Nordeste',c:'#c8691b',dem:7,pop:2,cash:11,disc:{eolica:4},adv:'Parque Eólico custa 4 (em vez de 5) e começa com +1 moeda.',d:'Ventos constantes e muito sol. O RN é um dos maiores produtores eólicos do país.'},
  N:{n:'Norte',c:'#2b8048',dem:6,pop:1,cash:10,disc:{hidro:4},adv:'Hidrelétrica custa 4 (em vez de 5).',d:'Grandes rios e alto potencial hídrico, mas população dispersa em áreas extensas.'},
- SE:{n:'Sudeste',c:'#2265ad',dem:9,pop:3,cash:14,disc:{gas:3},adv:'Usina a Gás custa 3 (em vez de 4) e começa com +4 moedas.',d:'Maior população e maior demanda do país: precisa de muita energia.'},
- S:{n:'Sul',c:'#7a3d9f',dem:7,pop:2,cash:10,disc:{eff:2},adv:'Eficiência Energética custa 2 (em vez de 3).',d:'Economia industrializada: cada unidade de energia poupada rende muito.'},
+ SE:{n:'Sudeste',c:'#2265ad',dem:9,pop:3,cash:16,disc:{gas:3},adv:'Usina a Gás custa 3 (em vez de 4) e começa com +6 moedas.',d:'Maior população e maior demanda do país: precisa de muita energia.'},
+ S:{n:'Sul',c:'#7a3d9f',dem:7,pop:2,cash:10,disc:{eff:1},adv:'Eficiência Energética custa 1 (em vez de 2).',d:'Economia industrializada: cada unidade de energia poupada rende muito.'},
  CO:{n:'Centro-Oeste',c:'#9a6b12',dem:6,pop:1,cash:10,disc:{solar:4},adv:'Usina Solar custa 4 (em vez de 5).',d:'Muito sol e grande área disponível para instalar painéis.'}
 };
 const SK=['NE','N','SE','S','CO'];
 const GROW={N:[0,1,1,2,2],CO:[0,1,1,2,2],NE:[0,0,0,1,1],S:[0,0,0,1,1],SE:[0,0,0,1,1]};
-const grow=(k,r,rv)=>rv>=2?GROW[k][Math.max(1,Math.min(r,5))-1]:0;
-const gstep=(k,r,rv)=>r>=2?grow(k,r,rv)-grow(k,r-1,rv):0;
+const grow=(k,r)=>GROW[k][Math.max(1,Math.min(r,5))-1];
+const gstep=(k,r)=>r>=2?grow(k,r)-grow(k,r-1):0;
 const growTxt=k=>k==='N'||k==='CO'?'Crescimento da demanda: +1 na rodada 2 e mais +1 na rodada 4.':'Crescimento da demanda: +1 na rodada 4.';
-const effCost=(k,rv)=>rv>=2?(k==='S'?1:2):(k==='S'?2:3);
-const CASH3={NE:11,SE:16};
-const cash0=(k,rv)=>rv>=3?CASH3[k]??ST[k].cash:ST[k].cash;
-const limPer=rv=>rv>=3?9:8;
-const pollPts=(n,rv)=>rv>=3?Math.floor(n/2):n;
-const ADV3={NE:'Parque Eólico custa 4 (em vez de 5) e começa com +1 moeda.',SE:'Usina a Gás custa 3 (em vez de 4) e começa com +6 moedas.'};
-const adv=(k,rv)=>k==='S'?`Eficiência Energética custa ${effCost('S',rv)} (em vez de ${effCost('NE',rv)}).`:rv>=3&&ADV3[k]||ST[k].adv;
+const effCost=k=>k==='S'?1:2;
+const cash0=k=>ST[k].cash;
+const LIMP=9;
+const pollPts=n=>Math.floor(n/2);
+const adv=k=>ST[k].adv;
 const EV={
  seca:{n:'Seca Histórica',k:'Climático',c:'#2265ad',t:'Os reservatórios secam. Cada <b>Hidrelétrica</b> gera <b>0</b> de Energia nesta rodada.',seg:true,sx:'Apólice Hídrica (prêmio 2)'},
  tempestade:{n:'Tempestade de Areia',k:'Climático',c:'#2265ad',t:'Poeira cobre os painéis. Cada <b>Usina Solar</b> gera <b>0</b> de Energia nesta rodada.',seg:true,sx:'Apólice Solar (prêmio 1)'},
@@ -614,22 +611,21 @@ const DECK=['seca','seca','tempestade','calmaria','taxa','taxa','calor','crise',
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 let G=null;
-const OPT0={timer:true,boletim:false,fundo:false,coop:false,rv:3,short:false};
-let setup={n:4,ps:SK.map((st,i)=>({name:`Jogador ${i+1}`,st,bot:false})),opts:{...OPT0},dv:3};
-/* mesas salvas quando o padrão era a versão 2 passam uma vez para a 3; depois vale a escolha de quem joga */
-const fixSetup=s=>{s.opts={...OPT0,...s.opts};if(!(s.dv>=3)){s.opts.rv=3;s.dv=3}return s};
+const OPT0={timer:true,boletim:false,fundo:false,coop:false,short:false};
+let setup={n:4,ps:SK.map((st,i)=>({name:`Jogador ${i+1}`,st,bot:false})),opts:{...OPT0}};
+const fixSetup=s=>{s.opts={...OPT0,...s.opts};delete s.opts.rv;delete s.dv;return s};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&Array.isArray(s.ps)&&s.ps.length===5)setup=fixSetup(s)}catch(e){}
 const ui={swap:null,undo:[],tEnd:0,tTot:1,err:'',ferr:'',ask:false,anim:false,da:0,db:1,open:{},restored:false,saved:true};
 const canSave=(()=>{try{const k='matriz-risco-teste';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}})();
 
-const cost=(p,t)=>t==='eff'?effCost(p.st,G.opts.rv):ST[p.st].disc[t]??PL[t].cost;
-const dem=(p,ev)=>ST[p.st].dem+grow(p.st,G.round,G.opts.rv)-p.eff+(ev==='calor'?ST[p.st].pop:0);
+const cost=(p,t)=>t==='eff'?effCost(p.st):ST[p.st].disc[t]??PL[t].cost;
+const dem=(p,ev)=>ST[p.st].dem+grow(p.st,G.round)-p.eff+(ev==='calor'?ST[p.st].pop:0);
 const out=(x,ev)=>{const d=PL[x.t];if(d.ev&&d.ev===ev&&!x.ins)return 0;return d.e+(ev==='ventos'&&x.t==='eolica'?1:0)};
 const prod=(p,ev)=>p.plants.reduce((s,x)=>s+out(x,ev),0);
 const pollR=p=>p.plants.reduce((s,x)=>s+PL[x.t].p,0);
 const evCost=(p,ev)=>ev==='taxa'?Math.floor(p.poll/2):ev==='crise'?2*p.plants.filter(x=>x.t==='gas').length:0;
-const OUTC=4,canOut=()=>G.opts.rv>=2&&!G.opts.coop&&!G.opts.fundo;
-const score=p=>p.cash-pollPts(p.poll,G.opts.rv)-3*p.apag;
+const OUTC=4,canOut=()=>!G.opts.coop&&!G.opts.fundo;
+const score=p=>p.cash-pollPts(p.poll)-3*p.apag;
 const surplus=p=>Math.max(0,prod(p,G.ev)-dem(p,G.ev)-p.sent);
 const cur=()=>G.players[G.order[G.ti]];
 const who=p=>`${ST[p.st].n} (${p.name})`;
@@ -637,25 +633,25 @@ const log=t=>G.log.push({r:G.round,t});
 const zone=f=>f<.35?0:f<.6?1:f<.85?2:3;
 const key=()=>G?`${G.round}.${G.phase}.${G.ti}.${G.done}`:'s';
 const save=()=>{try{if(G){G.sv={u:ui.undo,te:ui.tEnd,tt:ui.tTot,da:ui.da,db:ui.db,o:ui.open};localStorage.setItem(KEY,JSON.stringify(G))}localStorage.setItem(SKEY,JSON.stringify(setup));ui.saved=true}catch(e){ui.saved=false}};
-const loadSaved=()=>{try{const g=JSON.parse(localStorage.getItem(KEY));return g&&g.v===1&&Array.isArray(g.players)?g:null}catch(e){return null}};
-function normalize(g){g.opts={timer:true,boletim:false,fundo:false,coop:false,rv:1,short:false,...g.opts};if(!g.rounds)g.rounds=5;g.players.forEach(p=>{if(!Array.isArray(p.rec))p.rec=[]});return g}
+const loadSaved=()=>{try{const g=JSON.parse(localStorage.getItem(KEY));return g&&g.v===1&&Array.isArray(g.players)&&!(g.opts&&g.opts.rv&&g.opts.rv!==3)?g:null}catch(e){return null}};
+function normalize(g){g.opts={timer:true,boletim:false,fundo:false,coop:false,short:false,...g.opts};delete g.opts.rv;if(!g.rounds)g.rounds=5;g.players.forEach(p=>{if(!Array.isArray(p.rec))p.rec=[]});return g}
 function restore(g){G=normalize(g);const s=G.sv||{};ui.undo=Array.isArray(s.u)?s.u:[];ui.swap=null;ui.tEnd=s.te||0;ui.tTot=s.tt||1;if(s.da!=null)ui.da=s.da;if(s.db!=null)ui.db=s.db;if(s.o&&typeof s.o==='object')ui.open=s.o;if(!ui.tEnd)resumeTimer()}
 
 function timer(s){if(!G.opts.timer){ui.tEnd=0;return}ui.tEnd=Date.now()+s*1000;ui.tTot=s}
 function resumeTimer(){ui.tEnd=0;if(!G||G.done)return;if(G.phase===1)timer(G.round===1?180:60);else if(G.phase===3)timer(45)}
 
 function newGame(){
- const ps=setup.ps.slice(0,setup.n).map((s,i)=>({id:i,name:String(s.name||'').trim()||`Jogador ${i+1}`,st:s.st,bot:!!s.bot,cash:cash0(s.st,setup.opts.rv),plants:[],eff:0,poll:0,apag:0,sent:0,recv:0,built:false,rec:[]}));
- G={v:1,opts:{...setup.opts,fundo:!!setup.opts.coop},rounds:setup.opts.short?4:5,players:ps,limit:limPer(setup.opts.rv)*ps.length,round:1,phase:1,order:[],ti:0,deck:shuffle(DECK.slice()),drawn:[],ev:null,shown:false,fc:null,coin:null,pot:0,thermo:0,res:null,hist:[],log:[],trades:[],done:false,collapse:false,split:false,stx:{pc:0,pg:0,an:0,ap:0,ah:0,te:0,tm:0}};
+ const ps=setup.ps.slice(0,setup.n).map((s,i)=>({id:i,name:String(s.name||'').trim()||`Jogador ${i+1}`,st:s.st,bot:!!s.bot,cash:cash0(s.st),plants:[],eff:0,poll:0,apag:0,sent:0,recv:0,built:false,rec:[]}));
+ G={v:1,opts:{...setup.opts,fundo:!!setup.opts.coop},rounds:setup.opts.short?4:5,players:ps,limit:LIMP*ps.length,round:1,phase:1,order:[],ti:0,deck:shuffle(DECK.slice()),drawn:[],ev:null,shown:false,fc:null,coin:null,pot:0,thermo:0,res:null,hist:[],log:[],trades:[],done:false,collapse:false,split:false,stx:{pc:0,pg:0,an:0,ap:0,ah:0,te:0,tm:0}};
  ui.da=0;ui.db=1;
- log(`Partida com ${ps.length} estados, ${G.rounds} rodadas, regras da versão ${G.opts.rv}. Limite do termômetro: ${G.limit}.`);
+ log(`Partida com ${ps.length} estados, ${G.rounds} rodadas, regras da versão 3. Limite do termômetro: ${G.limit}.`);
  enterPhase(1);
 }
 
 function enterPhase(ph){
  G.phase=ph;ui.swap=null;ui.undo=[];ui.tEnd=0;ui.err='';ui.ferr='';
  if(ph===0){G.players.forEach(p=>p.cash+=4);log('Renda: +4 moedas para cada estado');
-  const up=G.players.filter(p=>gstep(p.st,G.round,G.opts.rv)>0);if(up.length)log(`Crescimento da demanda: +1 em ${up.map(p=>`${ST[p.st].n} (agora ${dem(p,null)})`).join(', ')}`)}
+  const up=G.players.filter(p=>gstep(p.st,G.round)>0);if(up.length)log(`Crescimento da demanda: +1 em ${up.map(p=>`${ST[p.st].n} (agora ${dem(p,null)})`).join(', ')}`)}
  else if(ph===1){
   const N=G.players.length,c=(G.round-1)%N;
   G.order=G.players.map((_,i)=>(c+i)%N);G.ti=0;
@@ -673,9 +669,9 @@ function advanceBots(){
  ui.undo=[];ui.swap=null;timer(G.round===1?180:60);
 }
 
-/* Versão 3: compara as compras possíveis simulando o resto da partida com as cartas que ainda estão no baralho (composição pública, ordem desconhecida) e evita levar o termômetro ao limite. */
-function botPlan3(p){
- const did=[],r=G.round,rv=G.opts.rv,left=G.rounds-r+1,st=ST[p.st],S=90,fut=[],pos=G.order.indexOf(p.id);
+/* Compara as compras possíveis simulando o resto da partida com as cartas que ainda estão no baralho (composição pública, ordem desconhecida) e evita levar o termômetro ao limite. */
+function botPlan(p){
+ const did=[],r=G.round,left=G.rounds-r+1,st=ST[p.st],S=90,fut=[],pos=G.order.indexOf(p.id);
  for(let i=0;i<S;i++){const d=shuffle(G.deck.slice());if(G.fc){const k=Math.random()<.5?0:1;d.unshift(G.fc[k]);d.push(G.fc[1-k])}fut.push(d.slice(0,left))}
  const res=canOut();let others=0;
  G.players.forEach(q=>{if(q===p)return;const seen=r>1||G.order.indexOf(q.id)<pos;others+=(seen?pollR(q):Math.random()<.75?2:0)*left});
@@ -685,8 +681,8 @@ function botPlan3(p){
   for(const f of fut){let ap=p.apag,c=cash,po=p.poll;
    for(let j=0;j<left;j++){const ev=f[j];if(j)c+=4;
     const due=ev==='taxa'?Math.floor(po/2):ev==='crise'?2*gas:0,pd=Math.min(due,c);c-=pd;
-    ap+=due-pd+Math.max(0,st.dem+grow(p.st,r+j,rv)-eff+(ev==='calor'?st.pop:0)-E[ev]);po+=pl}
-   sum+=c-pollPts(po,rv)-3*ap;if(ap>=4){const k=ap-3;if(res&&c>=OUTC*k)sum-=(OUTC-3)*k;else cr++}}
+    ap+=due-pd+Math.max(0,st.dem+grow(p.st,r+j)-eff+(ev==='calor'?st.pop:0)-E[ev]);po+=pl}
+   sum+=c-pollPts(po)-3*ap;if(ap>=4){const k=ap-3;if(res&&c>=OUTC*k)sum-=(OUTC-3)*k;else cr++}}
   const th=G.thermo+others+pl*left;
   return (sum-20*cr)/S-(th>=G.limit?60+2*(th-G.limit):Math.max(0,th-G.limit+4)*3)};
  const own=p.plants.map(x=>x.t);let best=null;
@@ -713,32 +709,6 @@ function botPlan3(p){
  p.plants.forEach(x=>{const d=PL[x.t];if(!d.prem||p.cash<d.prem)return;
   const pr=pool.filter(e=>e===d.ev).length/Math.max(1,pool.length),f0=miss(d.ev);x.ins=true;const f1=miss(d.ev);
   if(pr*(3*(f0-f1)+(p.apag+f0>=4&&p.apag+f1<4?(res?5:20):0))>d.prem){p.cash-=d.prem;did.push(`fez Apólice ${d.ap} (−${d.prem})`)}else x.ins=false});
- log(`${who(p)} ${did.length?did.join(', '):'não comprou nada'}`);
-}
-
-function botPlan(p){
- if(G.opts.rv>=3){botPlan3(p);return}
- const did=[],r=G.round,en=()=>prod(p,null),dm=()=>dem(p,null);
- const buy=t=>{const c=cost(p,t);if(p.cash<c)return false;
-  if(t==='eff'){if(p.eff>=2)return false;p.eff++}else{if(p.plants.length>=4)return false;p.plants.push({t,ins:false})}
-  p.cash-=c;did.push(`comprou ${t==='eff'?'Eficiência':PL[t].s} (−${c})`);return true};
- const R=['hidro','eolica','solar'].sort((a,b)=>cost(p,a)-cost(p,b)||PL[b].e-PL[a].e)[0];
- const F=cost(p,'gas')<=3?'gas':'carvao';
- if(r===1){
-  buy(F);
-  while(p.plants.length<4&&en()<dm()){if(!buy(R)&&!buy('carvao'))break}
-  if(en()<=dm()&&p.eff<2)buy('eff');
- }else{
-  const ci=p.plants.findIndex(x=>x.t==='carvao');
-  if(en()<dm()){(p.plants.length<4&&buy(R))||buy('eff')||(p.plants.length<4&&buy(F))}
-  else if(ci>=0&&r<=4&&p.cash>=cost(p,R)+2&&en()-PL.carvao.e+PL[R].e>=dm()){const c=cost(p,R);p.plants[ci]={t:R,ins:false};p.cash-=c;did.push(`trocou Carvão por ${PL[R].s} (−${c})`)}
-  else if(p.eff<2&&p.cash>=cost(p,'eff')+2)buy('eff');
-  else if(p.plants.length<4&&p.cash>=cost(p,R)+4)buy(R);
- }
- const pool=G.fc||G.deck;
- p.plants.forEach(x=>{const d=PL[x.t];if(!d.prem||p.cash<d.prem)return;
-  const k=pool.filter(e=>e===d.ev).length,pr=k/Math.max(1,pool.length);
-  if(en()-d.e<dm()&&(G.fc?k>0:pr>=.15)){x.ins=true;p.cash-=d.prem;did.push(`fez Apólice ${d.ap} (−${d.prem})`)}});
  log(`${who(p)} ${did.length?did.join(', '):'não comprou nada'}`);
 }
 
@@ -799,7 +769,7 @@ function thermoHTML(){
 function deckHTML(){
  const N=G.players.length,ch=G.players[(G.round-1)%N];
  return `<div class="deck"><span>Eventos ainda no jogo: <b>${12-G.drawn.length}</b> de 12</span>${EVO.map(t=>{const n=DECK.filter(x=>x===t).length,u=G.drawn.filter(x=>x.id===t).length;return `<span class="dk ${u>=n?'out':''}" style="--c:${EV[t].c}">${EV[t].n} ${n-u}/${n}</span>`}).join('')}
- <span class="binfo">${G.done?'':`<span>Cronometrista: <b>${esc(ch.name)}</b></span>`}<span>Regras: versão ${G.opts.rv}${G.rounds===4?' · partida curta':''}</span>${canSave&&ui.saved?'<span class="svd" title="A partida é salva neste navegador a cada ação; se a página recarregar, o jogo volta de onde parou"><i></i>Salvo automaticamente</span>':'<span class="svd off" title="Este navegador não permite salvar: se a página recarregar, a partida se perde"><i></i>Sem salvamento neste navegador</span>'}${G.opts.fundo?`<span>Fundo Mútuo: <b>${G.pot}</b> ${moe(G.pot)}</span>`:''}${G.opts.coop?'<span>Modo cooperativo</span>':''}${G.opts.boletim?'<span>Boletim Meteorológico</span>':''}</span></div>`;
+ <span class="binfo">${G.done?'':`<span>Cronometrista: <b>${esc(ch.name)}</b></span>`}<span>Regras: versão 3${G.rounds===4?' · partida curta':''}</span>${canSave&&ui.saved?'<span class="svd" title="A partida é salva neste navegador a cada ação; se a página recarregar, o jogo volta de onde parou"><i></i>Salvo automaticamente</span>':'<span class="svd off" title="Este navegador não permite salvar: se a página recarregar, a partida se perde"><i></i>Sem salvamento neste navegador</span>'}${G.opts.fundo?`<span>Fundo Mútuo: <b>${G.pot}</b> ${moe(G.pot)}</span>`:''}${G.opts.coop?'<span>Modo cooperativo</span>':''}${G.opts.boletim?'<span>Boletim Meteorológico</span>':''}</span></div>`;
 }
 function statesHTML(){
  return G.players.map(p=>{const st=ST[p.st],pos=G.order.indexOf(p.id),turn=G.phase===1&&!G.done&&G.ti<G.order.length&&cur()===p,ready=G.phase===1&&pos<G.ti,cr=p.apag>=4;
@@ -838,7 +808,7 @@ function slotCard(p,x,i){
   <div class="row">${ic('i-cloud')}<span>Poluição</span><b>${d.p}</b></div>${acts}</div></div></div>`;
 }
 function shopCard(p,t){
- const isE=t==='eff',d=isE?EFF:PL[t],c=cost(p,t),base=isE?effCost('NE',G.opts.rv):d.cost,r1=G.round===1;
+ const isE=t==='eff',d=isE?EFF:PL[t],c=cost(p,t),base=isE?effCost('NE'):d.cost,r1=G.round===1;
  let ok=p.cash>=c,why='';
  if(!r1&&p.built){ok=false;why='Ação de construção já usada nesta rodada.'}
  else if(isE&&p.eff>=2){ok=false;why='Máximo de 2 por estado.'}
@@ -862,24 +832,24 @@ function expoHTML(p){
 
 function incomeView(){
  return `<div class="turnbar" style="--c:var(--blue)"><h2>Renda · Rodada ${G.round}</h2><span class="sub">Cada estado recebeu 4 moedas do Banco.</span><div class="ta"><button class="tb solid" data-a="plan">Começar o planejamento</button></div></div>
- <div class="panel" style="--c:var(--blue)">${(()=>{const up=G.players.filter(p=>gstep(p.st,G.round,G.opts.rv)>0);return up.length?`<p class="hint grow">Crescimento da demanda: +1 em ${up.map(p=>`${ST[p.st].n} (agora ${dem(p,null)})`).join(', ')}.</p>`:''})()}<p class="hint">Da rodada 2 em diante cada estado faz no máximo <b>uma</b> ação de construção: comprar 1 usina, trocar 1 usina ou comprar 1 eficiência. Apólices podem ser compradas para qualquer usina renovável.</p>
+ <div class="panel" style="--c:var(--blue)">${(()=>{const up=G.players.filter(p=>gstep(p.st,G.round)>0);return up.length?`<p class="hint grow">Crescimento da demanda: +1 em ${up.map(p=>`${ST[p.st].n} (agora ${dem(p,null)})`).join(', ')}.</p>`:''})()}<p class="hint">Da rodada 2 em diante cada estado faz no máximo <b>uma</b> ação de construção: comprar 1 usina, trocar 1 usina ou comprar 1 eficiência. Apólices podem ser compradas para qualquer usina renovável.</p>
  <div class="stats">${G.players.map(p=>`<div class="stat"><small><span class="dot" style="--c:${ST[p.st].c}"></span>${ST[p.st].n}</small><b>${ic('i-coin')}${p.cash}</b></div>`).join('')}</div></div>`;
 }
 function planView(){
  const p=cur(),st=ST[p.st],r1=G.round===1,e=prod(p,null),d=dem(p,null);
  const hint=r1?'Montagem: compre até 4 usinas e até 2 eficiências com o seu caixa. Apólices protegem usinas renováveis nesta rodada.':(p.built?'Ação de construção usada. Você ainda pode comprar apólices.':'Uma ação de construção: comprar 1 usina, trocar 1 usina (descarte sem reembolso) ou comprar 1 eficiência. Apólices à vontade.');
  return `${G.fc?`<div class="fc"><h3>Boletim meteorológico</h3><p>O evento desta rodada será uma destas duas cartas. Na fase de Evento, a moeda decide: cara = 1ª, coroa = 2ª.</p><div class="fcc">${evCard(G.fc[0],1)}${evCard(G.fc[1],1)}</div></div>`:''}
- <div class="turnbar" style="--c:${st.c}"><h2>Vez de ${esc(p.name)}</h2><span class="sub">${st.n} · ${G.ti+1}º de ${G.players.length} a planejar · ${adv(p.st,G.opts.rv)}</span><div class="ta"><button class="tb" data-a="undo" ${ui.undo.length?'':'disabled'}>Desfazer</button><button class="tb solid" data-a="done">Concluir planejamento</button></div></div>
+ <div class="turnbar" style="--c:${st.c}"><h2>Vez de ${esc(p.name)}</h2><span class="sub">${st.n} · ${G.ti+1}º de ${G.players.length} a planejar · ${adv(p.st)}</span><div class="ta"><button class="tb" data-a="undo" ${ui.undo.length?'':'disabled'}>Desfazer</button><button class="tb solid" data-a="done">Concluir planejamento</button></div></div>
  <div class="panel" style="--c:${st.c}">
   <p class="hint">${hint}</p>
   <div class="stats">
    <div class="stat"><small>Caixa</small><b>${ic('i-coin')}${p.cash}</b></div>
    <div class="stat ${e<d?'warn':''}"><small>Energia em ano normal</small><b>${ic('i-bolt')}${e}</b></div>
-   <div class="stat"><small>Demanda${(()=>{const g=grow(p.st,G.round,G.opts.rv),x=[g?`+${g} crescimento`:'',p.eff?`−${p.eff} eficiência`:''].filter(Boolean);return x.length?` (${x.join(', ')})`:''})()}</small><b>${d}</b></div>
+   <div class="stat"><small>Demanda${(()=>{const g=grow(p.st,G.round),x=[g?`+${g} crescimento`:'',p.eff?`−${p.eff} eficiência`:''].filter(Boolean);return x.length?` (${x.join(', ')})`:''})()}</small><b>${d}</b></div>
    <div class="stat"><small>Poluição por rodada</small><b>${ic('i-cloud')}${pollR(p)}</b></div>
    <div class="stat"><small>Pontuação agora</small><b>${score(p)}</b></div>
   </div>
-  ${(()=>{let nx=0;for(let r=G.round+1;r<=G.rounds;r++)if(gstep(p.st,r,G.opts.rv)>0){nx=r;break}return nx?`<p class="note grow">Crescimento da demanda: na rodada ${nx}, a sua sobe para ${d+1}.</p>`:''})()}
+  ${(()=>{let nx=0;for(let r=G.round+1;r<=G.rounds;r++)if(gstep(p.st,r)>0){nx=r;break}return nx?`<p class="note grow">Crescimento da demanda: na rodada ${nx}, a sua sobe para ${d+1}.</p>`:''})()}
   <h3>Suas usinas</h3>
   <div class="slots">${[0,1,2,3].map(i=>p.plants[i]?slotCard(p,p.plants[i],i):`<div class="slot empty">Espaço ${i+1} livre</div>`).join('')}</div>
   <div class="effrow">${[0,1].map(i=>`<div class="eslot ${i<p.eff?'on':''}">${i<p.eff?'Eficiência · demanda −1':`Eficiência ${i+1}: vazio`}</div>`).join('')}</div>
@@ -948,14 +918,14 @@ function gameView(){
 }
 function endView(){
  const R=results(),s=G.stx;
- const rows=R.ps.map((x,i)=>{const p=x.p;return `<tr class="${R.win.includes(p.id)&&!G.opts.coop?'win':''}"><td><span><span class="dot" style="--c:${ST[p.st].c}"></span>${ST[p.st].n}</span></td><td>${esc(p.name)}</td><td>${p.cash}</td><td>${p.poll}${G.opts.rv>=3&&p.poll?` (−${pollPts(p.poll,G.opts.rv)})`:''}</td><td>${p.apag}</td><td><b>${x.s}</b></td><td><span class="${x.cr?'bad':''}">${x.cr?'Em crise':G.collapse?'—':R.win.includes(p.id)?(G.opts.coop?'Venceu junto':'Vencedor'):`${i+1}º lugar`}</span></td></tr>`}).join('');
+ const rows=R.ps.map((x,i)=>{const p=x.p;return `<tr class="${R.win.includes(p.id)&&!G.opts.coop?'win':''}"><td><span><span class="dot" style="--c:${ST[p.st].c}"></span>${ST[p.st].n}</span></td><td>${esc(p.name)}</td><td>${p.cash}</td><td>${p.poll}${p.poll?` (−${pollPts(p.poll)})`:''}</td><td>${p.apag}</td><td><b>${x.s}</b></td><td><span class="${x.cr?'bad':''}">${x.cr?'Em crise':G.collapse?'—':R.win.includes(p.id)?(G.opts.coop?'Venceu junto':'Vencedor'):`${i+1}º lugar`}</span></td></tr>`}).join('');
  const hist=G.hist.map(h=>`<div class="hb z${zone(h.t/G.limit)}"><span>R${h.r} · ${EV[h.ev].n}</span><i><b style="width:${Math.min(100,h.t/G.limit*100)}%"></b></i><span>${h.t}</span></div>`).join('');
  return `<section class="board">${thermoHTML()}</section>
  <section class="end">${restoredHTML()}
   <div class="verdict ${R.kind}"><h2>${esc(R.title)}</h2><p>${esc(R.sub)}</p></div>
   <div class="endgrid">
    <div><h3>Placar final</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Estado</th><th>Jogador</th><th>Caixa</th><th>Poluição</th><th>Apagões</th><th>Pontuação</th><th>Situação</th></tr></thead><tbody>${rows}</tbody></table></div>
-   <p class="fine">Pontuação = Caixa − ${G.opts.rv>=3?'metade da Poluição (arredondada para baixo)':'Poluição'} − 3 × Apagões. Com 4 ou mais apagões o estado está em crise e não vence. Regras da versão ${G.opts.rv}, ${G.rounds} rodadas.</p></div>
+   <p class="fine">Pontuação = Caixa − metade da Poluição (arredondada para baixo) − 3 × Apagões. Com 4 ou mais apagões o estado está em crise e não vence. Regras da versão 3, ${G.rounds} rodadas.</p></div>
    <div><h3>O termômetro rodada a rodada</h3>${hist}
    <ul class="facts"><li>Carvão gerou <b>${s.pc}</b> e gás <b>${s.pg}</b> Fichas de Poluição.</li><li>Apólices: <b>${s.an}</b> compradas (${s.ap} ${moe(s.ap)}), <b>${s.ah}</b> acionadas por um evento.</li><li>Trocas: <b>${s.te}</b> de Energia e <b>${s.tm}</b> ${moe(s.tm)} passaram entre estados.</li></ul></div>
   </div>
@@ -970,24 +940,22 @@ function endView(){
  </section>`;
 }
 function setupView(){
- const saved=loadSaved(),rv=setup.opts.rv;
+ const saved=loadSaved();
  const seats=setup.ps.slice(0,setup.n).map((s,i)=>{const st=ST[s.st];return `<article class="seat" style="--c:${st.c}">
   <header><label for="p-st-${i}">Painel do estado · jogador ${i+1}</label><select id="p-st-${i}" data-i="${i}">${SK.map(k=>`<option value="${k}" ${k===s.st?'selected':''}>${ST[k].n}</option>`).join('')}</select></header>
   <p class="desc">${st.d}</p>
-  <div class="fig3"><div><small>Demanda</small><b>${ic('i-bolt')}${st.dem}</b></div><div><small>População</small><b class="pop">${ic('i-pop').repeat(st.pop)}</b></div><div><small>Caixa</small><b>${ic('i-coin')}${cash0(s.st,rv)}</b></div></div>
-  <p class="adv"><span><b>Vantagem:</b> ${adv(s.st,rv)}</span> <span>Onda de Calor: demanda +${st.pop}.</span>${rv>=2?` <span class="grow">${growTxt(s.st)}</span>`:''}</p>
+  <div class="fig3"><div><small>Demanda</small><b>${ic('i-bolt')}${st.dem}</b></div><div><small>População</small><b class="pop">${ic('i-pop').repeat(st.pop)}</b></div><div><small>Caixa</small><b>${ic('i-coin')}${cash0(s.st)}</b></div></div>
+  <p class="adv"><span><b>Vantagem:</b> ${adv(s.st)}</span> <span>Onda de Calor: demanda +${st.pop}.</span> <span class="grow">${growTxt(s.st)}</span></p>
   <div class="who"><label class="nm" for="p-name-${i}">Nome<input id="p-name-${i}" data-i="${i}" value="${esc(s.name)}" maxlength="28" autocomplete="off"></label>
   <div class="seg2" role="group" aria-label="Quem joga"><button data-a="who" data-v="${i}:0" class="${s.bot?'':'on'}" aria-pressed="${!s.bot}">Pessoa</button><button data-a="who" data-v="${i}:1" class="${s.bot?'on':''}" aria-pressed="${!!s.bot}">Computador</button></div></div>
  </article>`}).join('')+[3,4,5].filter(k=>k>setup.n).map(k=>`<button class="vago" data-a="n" data-v="${k}" aria-label="Jogar com ${k} jogadores">+ Jogador ${k}</button>`).join('');
  const O=[['timer','Cronômetro','Planejamento: 3 min na rodada 1 e 60 s depois, por jogador. Negociação: 45 s. Só avisa, não corta a vez.'],['boletim','Boletim Meteorológico','Regra avançada: duas cartas reveladas no planejamento; uma moeda decide qual vale.'],['coop','Modo cooperativo','Regra avançada: todos vencem juntos se não houver colapso nem estado em crise. Inclui o Fundo Mútuo: um pote comum em que cada 2 moedas eliminam 1 apagão.'],['short','Partida curta','4 rodadas em vez de 5, para quando o tempo da aula é curto.']];
  return `<section class="setup">
   <div class="lead"><div><h2>Monte a mesa</h2><p>Cada jogador é o Gestor Energético de uma região do Brasil. Toda fonte de energia tem custo, impacto ambiental e risco, e nenhuma é perfeita. A poluição de todos aquece o mesmo clima: se o Termômetro Climático estourar, ninguém ganha.</p></div>
-  <div class="ctl"><div class="cg"><span>Jogadores</span><div class="segm" role="group" aria-label="Número de jogadores">${[2,3,4,5].map(n=>`<button data-a="n" data-v="${n}" class="${setup.n===n?'on':''}" aria-pressed="${setup.n===n}">${n}</button>`).join('')}</div><small>Ideal: 4 · <span class="nw">Limite do termômetro: ${limPer(rv)*setup.n} ·</span> <span class="nw">${setup.opts.short?4:5} rodadas</span></small></div>
-  <div class="cg"><span>Regras</span><div class="segm wide" role="group" aria-label="Versão das regras">${[[3,'Versão 3'],[2,'Versão 2'],[1,'Versão 1 (kit)']].map(([v,t])=>`<button data-a="rv" data-v="${v}" class="${rv===v?'on':''}" aria-pressed="${rv===v}">${t}</button>`).join('')}</div>
-  <small>${rv>=3?'Versão 3: a demanda cresce durante o jogo e a poluição pesa metade nos pontos. Detalhes nas regras.':rv>=2?'Versão 2: como a 3, mas a poluição pesa inteira nos pontos, o termômetro aguenta 8 por jogador e o caixa inicial muda. Detalhes nas regras.':'Versão 1: igual ao kit impresso.'}</small></div></div></div>
+  <div class="ctl"><div class="cg"><span>Jogadores</span><div class="segm" role="group" aria-label="Número de jogadores">${[2,3,4,5].map(n=>`<button data-a="n" data-v="${n}" class="${setup.n===n?'on':''}" aria-pressed="${setup.n===n}">${n}</button>`).join('')}</div><small>Ideal: 4 · <span class="nw">Limite do termômetro: ${LIMP*setup.n} ·</span> <span class="nw">${setup.opts.short?4:5} rodadas</span></small></div></div></div>
   <div class="seats">${seats}</div>
   <div class="opts">${O.map(([k,t,d])=>`<label class="opt" for="o-${k}"><input type="checkbox" id="o-${k}" ${setup.opts[k]?'checked':''}><span><b>${t}</b>${d}</span></label>`).join('')}</div>
-  <div class="go"><button class="btn pri" data-a="start">Começar a partida</button>${saved&&!saved.done?`<button class="btn" data-a="resume">Continuar a partida salva (rodada ${saved.round})</button>`:''}<button class="btn" data-a="draw">Sortear estados</button><button class="btn" data-a="rules">Ler as regras da versão ${rv}</button></div>
+  <div class="go"><button class="btn pri" data-a="start">Começar a partida</button>${saved&&!saved.done?`<button class="btn" data-a="resume">Continuar a partida salva (rodada ${saved.round})</button>`:''}<button class="btn" data-a="draw">Sortear estados</button><button class="btn" data-a="rules">Ler as regras</button></div>
   <p class="fine">Os números do jogo são simplificados para fins didáticos e não reproduzem valores reais do setor elétrico. ${canSave?'A partida é salva automaticamente neste navegador: se a página recarregar, o jogo volta de onde parou.':'Este navegador não permite salvar dados: se a página recarregar, a partida se perde.'}</p>
  </section>`;
 }
@@ -1012,9 +980,8 @@ function tick(){
 }
 
 /* ---------- livro de regras: mostra só o que vale na versão e nas opções escolhidas ---------- */
-const VN={1:'Versão 1 (kit)',2:'Versão 2',3:'Versão 3'};
-const ctx=()=>{const o=G?G.opts:setup.opts,out=o.rv>=2&&!o.coop&&!(G&&o.fundo),ks=G?G.players.map(p=>p.st):setup.ps.slice(0,setup.n).map(s=>s.st);
- return {out,rv:o.rv,ks,n:ks.length,R:G?G.rounds:o.short?4:5,L:G?G.limit:limPer(o.rv)*ks.length,coop:!!o.coop,fundo:G?!!o.fundo:!!o.coop,bol:!!o.boletim,tm:!!o.timer,ph:G&&!G.done?G.phase:-1}};
+const ctx=()=>{const o=G?G.opts:setup.opts,out=!o.coop&&!(G&&o.fundo),ks=G?G.players.map(p=>p.st):setup.ps.slice(0,setup.n).map(s=>s.st);
+ return {out,ks,n:ks.length,R:G?G.rounds:o.short?4:5,L:G?G.limit:LIMP*ks.length,coop:!!o.coop,fundo:G?!!o.fundo:!!o.coop,bol:!!o.boletim,tm:!!o.timer,ph:G&&!G.done?G.phase:-1}};
 const dw=id=>`<svg class="dw" viewBox="0 0 120 90" aria-hidden="true"><use href="#d-${id}"/></svg>`;
 const ar=(c='')=>`<svg class="ar ${c}" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h30M23 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const mc=(t,o={})=>{const d=t==='eff'?EFF:PL[t];return `<span class="mc${o.off?' off':''}" style="--c:${d.c};--tc:${d.tc||'#fff'}${o.w?`;width:${o.w}px!important`:''}"><b>${t==='eff'?'Eficiência':d.s}</b>${dw(t)}${o.tag!=null?`<em>${o.tag}</em>`:''}${o.sh?ic('i-shield','sh'):''}</span>`};
@@ -1050,9 +1017,9 @@ const bnccHTML=()=>`<section id="r-aul"><h3>Na aula: o que o jogo ensina</h3><p 
  <h4 style="margin-top:30px">Perguntas para o debate</h4><p>As três perguntas de fechamento aparecem no fim da partida. Estas quatro ligam o jogo ao Brasil real.</p>${debHTML()}</section>`;
 
 function rulesHTML(){
- const C=ctx(),{rv,ks,n,R,L}=C,lp=limPer(rv),coin=ic('i-coin'),bolt=ic('i-bolt'),cloud=ic('i-cloud'),home=ic('i-home'),blk=ic('i-out'),sh=ic('i-shield');
- const eff=effCost('NE',rv),effS=ks.includes('S')?` (Sul: ${effCost('S',rv)})`:'';
- const c0=cash0('NE',rv),c1=c0-3-4,c2=c1+4,c3=c2-eff,c4=c3-2,po=pollPts(9,rv);
+ const C=ctx(),{ks,n,R,L}=C,lp=LIMP,coin=ic('i-coin'),bolt=ic('i-bolt'),cloud=ic('i-cloud'),home=ic('i-home'),blk=ic('i-out'),sh=ic('i-shield');
+ const eff=effCost('NE'),effS=ks.includes('S')?` (Sul: ${effCost('S')})`:'';
+ const c0=cash0('NE'),c1=c0-3-4,c2=c1+4,c3=c2-eff,c4=c3-2,po=pollPts(9);
  const step=(i,name,time,body,ex)=>`<section class="rs" id="r-p${i}"><header><i>${i}</i><h4>${name}</h4>${time?`<span>${time}</span>`:''}${C.ph===i?'<em>vocês estão aqui</em>':''}</header>${body}${ex}</section>`;
  const zb=[35,25,25,15].map((w,i)=>`<b class="z${i}" style="width:${w}%"></b>`).join('');
 
@@ -1061,18 +1028,18 @@ function rulesHTML(){
   <article class="bx"><div class="fg"><div class="pairs">${home.repeat(7)}${bolt.repeat(6)}${blk}</div></div><div><h4>Atenda à demanda</h4><p>Cada casa precisa de 1 raio de energia. Cada energia que faltar vira uma <b>Ficha de Apagão</b>.</p></div></article>
   <article class="bx"><div class="fg"><div class="tmb"><span>${ic('i-therm')}<span class="red">${L} = colapso</span></span><i>${zb}</i><span><span>0</span><span>${L}</span></span></div></div><div><h4>Cuidem do termômetro</h4><p>A poluição de todos vai para o mesmo termômetro. Se ele chegar a <b>${L}</b>, todos perdem.</p></div></article>
   ${C.coop?`<article class="bx"><div class="fg"><div class="eq"><span>${blk.repeat(3)}</span><b>dá para seguir</b><span>${blk.repeat(4)}</span><b class="bad">crise</b></div></div><div><h4>Ninguém fica para trás</h4><p>No modo cooperativo, <b>todos vencem ou todos perdem</b>. Um estado com 4 apagões derruba o grupo.</p></div></article>`
-  :`<article class="bx"><div class="fg"><div class="eq"><span>${coin}</span><b>+1 ponto</b><span>${rv>=3?cloud+cloud:cloud}</span><b>−1 ponto</b><span>${blk}</span><b>−3 pontos</b></div></div><div><h4>Termine com mais pontos</h4><p>Moedas valem pontos. Poluição e apagões tiram. ${C.out?'Quem termina com 4 apagões ou mais não vence.':'Com 4 apagões ou mais, não dá para vencer.'}</p></div></article>`}
+  :`<article class="bx"><div class="fg"><div class="eq"><span>${coin}</span><b>+1 ponto</b><span>${cloud+cloud}</span><b>−1 ponto</b><span>${blk}</span><b>−3 pontos</b></div></div><div><h4>Termine com mais pontos</h4><p>Moedas valem pontos. Poluição e apagões tiram. ${C.out?'Quem termina com 4 apagões ou mais não vence.':'Com 4 apagões ou mais, não dá para vencer.'}</p></div></article>`}
  </div>
  <ul class="keys"><li>${coin}<b>Moeda</b>paga tudo no jogo</li><li>${bolt}<b>Energia</b>o que as usinas geram</li><li>${home}<b>Demanda</b>a energia de que o estado precisa</li><li>${cloud}<b>Poluição</b>esquenta o termômetro</li><li>${blk}<b>Apagão</b>energia que faltou</li><li>${sh}<b>Apólice</b>seguro de uma usina</li></ul></section>`;
 
  const mont=`<section id="r-mon"><h3>Montagem: prepare seu estado</h3><p class="sub">Só na rodada 1${C.tm?', em até 3 minutos por jogador':''}.</p>
  <h4>1. Veja o que seu estado tem</h4>
- <div class="stcs" style="--n:${n}">${ks.map(k=>{const s=ST[k],t=k==='S'?'eff':Object.keys(s.disc)[0],a=t==='eff'?eff:PL[t].cost,b=t==='eff'?effCost('S',rv):s.disc[t];return `<div class="stc" style="--c:${s.c}"><b>${s.n}</b><div><span>${coin} ${cash0(k,rv)}</span><span>${home} ${s.dem}</span><span class="pop">${ic('i-pop').repeat(s.pop)}</span></div><p>${dw(t)}<span>${t==='eff'?'Eficiência':PL[t].n} custa <b>${b}</b> em vez de ${a}</span></p></div>`}).join('')}</div>
+ <div class="stcs" style="--n:${n}">${ks.map(k=>{const s=ST[k],t=k==='S'?'eff':Object.keys(s.disc)[0],a=t==='eff'?eff:PL[t].cost,b=t==='eff'?effCost('S'):s.disc[t];return `<div class="stc" style="--c:${s.c}"><b>${s.n}</b><div><span>${coin} ${cash0(k)}</span><span>${home} ${s.dem}</span><span class="pop">${ic('i-pop').repeat(s.pop)}</span></div><p>${dw(t)}<span>${t==='eff'?'Eficiência':PL[t].n} custa <b>${b}</b> em vez de ${a}</span></p></div>`}).join('')}</div>
  <p class="leg"><span>${coin} moedas iniciais</span><span>${home} demanda</span><span>${ic('i-pop')} população: aumento da demanda na Onda de Calor</span></p>
  <h4 style="margin-top:22px">2. Compre suas primeiras usinas</h4><p>Você tem 4 espaços para usinas e 2 para eficiência. Compre quantas quiser e puder pagar. Tente fazer a energia alcançar a demanda.</p>
  ${exb(mc('carvao',{tag:bolt+4})+mc('eolica',{tag:bolt+3})+'<span class="mc void">espaço livre</span><span class="mc void">espaço livre</span>',{c:[c0,c1],e:[0,7],d:7},`Compra carvão por 3 moedas e eólica por 4. A energia (4 + 3 = 7) cobre a demanda, que é 7.`)}</section>`;
 
- const gr=rv>=2?`<h4 style="margin-top:20px">A demanda também cresce</h4><p>Com o tempo, o estado consome mais energia. Nas rodadas em laranja, a demanda sobe 1 até o fim do jogo.</p><div class="fg"><div class="gro" style="--r:${R}"><small></small>${Array.from({length:R},(_,i)=>`<small>Rod. ${i+1}</small>`).join('')}${ks.map(k=>`<b><i class="dot" style="--c:${ST[k].c}"></i>${ST[k].n}</b>${Array.from({length:R},(_,i)=>`<span class="${gstep(k,i+1,rv)>0?'up':''}">${ST[k].dem+grow(k,i+1,rv)}</span>`).join('')}`).join('')}</div></div>`:'';
+ const gr=`<h4 style="margin-top:20px">A demanda também cresce</h4><p>Com o tempo, o estado consome mais energia. Nas rodadas em laranja, a demanda sobe 1 até o fim do jogo.</p><div class="fg"><div class="gro" style="--r:${R}"><small></small>${Array.from({length:R},(_,i)=>`<small>Rod. ${i+1}</small>`).join('')}${ks.map(k=>`<b><i class="dot" style="--c:${ST[k].c}"></i>${ST[k].n}</b>${Array.from({length:R},(_,i)=>`<span class="${gstep(k,i+1)>0?'up':''}">${ST[k].dem+grow(k,i+1)}</span>`).join('')}`).join('')}</div></div>`;
  const p0=step(0,'Renda','a partir da rodada 2',`<div class="fg"><span class="pst" style="--c:#1f63ad">${dw('banco')}Banco</span>${ar()}<span>${coin.repeat(4)}</span>${ar()}<span class="pst" style="--c:#c8691b">${dw('casas')}Cada estado</span></div><p>Cada estado recebe <b>4 moedas</b>.</p>${gr}`,
   exb(mc('carvao')+mc('eolica'),{c:[c1,c2],e:7,d:7},'Começa a rodada 2. O Nordeste recebe 4 moedas.'));
  const tile=(f,t,p)=>`<div class="tile"><div>${f}</div><p><b>${t}</b>${p}</p></div>`;
@@ -1096,7 +1063,7 @@ function rulesHTML(){
  const p4=step(4,'Apuração','',`<ul class="aps"><li class="hd"><span></span><span></span><span></span><q>Exemplo: o Nordeste</q></li>
  ${li('a','i-coin','Pague o evento','Só a Taxa de Carbono e a Crise do Gás cobram moedas.','Calmaria não cobra')}
  ${li('b','i-bolt','Some sua energia','O que as usinas geraram, mais o que comprou, menos o que vendeu.','4 + 0 + 1 = 5')}
- ${li('c','i-home','Calcule sua demanda',`${rv>=2?'A demanda do estado, mais o crescimento':'A demanda do estado'}, menos 1 por Eficiência. Na Onda de Calor, mais a população.`,'7 − 1 = 6')}
+ ${li('c','i-home','Calcule sua demanda',`A demanda do estado, mais o crescimento, menos 1 por Eficiência. Na Onda de Calor, mais a população.`,'7 − 1 = 6')}
  ${li('d','i-out','Conte os apagões','Cada energia que faltou é 1 Ficha de Apagão. A que sobrou se perde.','6 − 5 = 1 apagão')}
  ${li('e','i-cloud','Pegue a poluição','2 fichas por usina a carvão e 1 por usina a gás, toda rodada.','carvão: +2')}
  ${li('f','i-therm','Suba o termômetro',`Some a poluição de todos. Se chegar a ${L}, o jogo acaba e todos perdem.`,'+2, mais a dos outros')}</ul>
@@ -1109,7 +1076,7 @@ function rulesHTML(){
 
  const RK={carvao:'Taxa de Carbono (2 cartas).',gas:'Crise do Gás (1 carta) e Taxa de Carbono (2).',hidro:'Seca Histórica (2 cartas).',eolica:'Calmaria (1 carta). Ventos Fortes dão +1.',solar:'Tempestade de Areia (1 carta).'};
  const usi=`<section id="r-usi"><h3>As usinas: nenhuma é perfeita</h3><p class="sub">Energia e poluição contam toda rodada. O seguro é pago por rodada.</p><div class="ucs">${PT.map(t=>{const d=PL[t],dk=ks.filter(k=>ST[k].disc[t]);return `<article class="uc" style="--c:${d.c};--tc:${d.tc||'#fff'}"><b>${d.n}</b>${dw(t)}<dl><div>${coin}<dt>Preço</dt><dd>${d.cost}</dd></div><div>${bolt}<dt>Energia</dt><dd>${d.e}</dd></div><div>${cloud}<dt>Poluição</dt><dd>${d.p}</dd></div><div>${sh}<dt>Seguro</dt><dd>${d.prem||'não há'}</dd></div></dl><p><b>Risco:</b> ${RK[t]}${dk.length?` <b>${dk.map(k=>`${ST[k].n} paga ${ST[k].disc[t]}`).join(', ')}.</b>`:''}</p></article>`}).join('')}
- <article class="uc" style="--c:${EFF.c}"><b>Eficiência energética</b>${dw('eff')}<dl><div>${coin}<dt>Preço</dt><dd>${eff}</dd></div><div>${home}<dt>Demanda</dt><dd>−1</dd></div><div>${cloud}<dt>Poluição</dt><dd>0</dd></div><div>${sh}<dt>Seguro</dt><dd>não há</dd></div></dl><p><b>Risco:</b> nenhum. Máximo de 2 por estado.${ks.includes('S')?` <b>Sul paga ${effCost('S',rv)}.</b>`:''}</p></article></div></section>`;
+ <article class="uc" style="--c:${EFF.c}"><b>Eficiência energética</b>${dw('eff')}<dl><div>${coin}<dt>Preço</dt><dd>${eff}</dd></div><div>${home}<dt>Demanda</dt><dd>−1</dd></div><div>${cloud}<dt>Poluição</dt><dd>0</dd></div><div>${sh}<dt>Seguro</dt><dd>não há</dd></div></dl><p><b>Risco:</b> nenhum. Máximo de 2 por estado.${ks.includes('S')?` <b>Sul paga ${effCost('S')}.</b>`:''}</p></article></div></section>`;
 
  const ET={seca:'Hidrelétricas geram 0.',tempestade:'Usinas solares geram 0.',calmaria:'Parques eólicos geram 0.',taxa:'Pague 1 moeda a cada 2 Fichas de Poluição que já juntou.',calor:'A demanda sobe 1, 2 ou 3: é a população do seu estado.',crise:'Pague 2 moedas por usina a gás.',ventos:'Parques eólicos geram 1 a mais.',normal:'Nada acontece.'};
  const mm=t=>`<span>${dw(t)}${PL[t].s}</span>`;
@@ -1126,8 +1093,8 @@ function rulesHTML(){
  <div class="g3"><article class="bx"><div class="fg"><div class="tmb"><i>${zb}</i><span><span></span><span class="red">${ic('i-therm')} ${L}</span></span></div></div><div><h4>Colapso</h4><p>O termômetro chegou a ${L}. <b>Todos perdem</b>, na hora.</p></div></article>
  <article class="bx"><div class="fg"><span>${blk.repeat(4)}</span></div><div><h4>Crise</h4><p>${C.coop?'Um estado terminou com 4 apagões ou mais. <b>Todos perdem.</b>':'Seu estado terminou com 4 apagões ou mais. <b>Você não pode vencer.</b> '+(C.out?`Antes do fim, dá para sair pagando ${OUTC} moedas por apagão. `:'')+'Se todos estiverem em crise, todos perdem.'}</p></div></article>
  <article class="bx"><div class="fg"><svg class="ic" style="width:96px;height:96px" aria-hidden="true"><use href="#i-cup"/></svg></div><div><h4>Vitória</h4><p>${C.coop?'Sem colapso e sem estado em crise, <b>todos vencem juntos</b>. Não há ranking.':'Sem colapso e sem crise, vence quem tem <b>mais pontos</b>.'}</p></div></article></div>
- ${C.coop?'':`<h4 style="margin-top:26px">Conte seus pontos</h4><div class="fg sc"><div>${coin}<b>15</b><small>moedas</small></div><u>−</u><div>${cloud}<b>${po}</b><small>${rv>=3?'metade de 9 fichas':'9 fichas'}</small></div><u>−</u><div>${blk}<b>3</b><small>1 apagão × 3</small></div><u>=</u><div class="tot"><svg class="ic" style="visibility:hidden"></svg><b>${15-po-3}</b><small>pontos</small></div></div>
- <p>${rv>=3?'Cada 2 Fichas de Poluição tiram 1 ponto, arredondando para baixo. No termômetro, todas contam: quem polui paga só uma parte, e o resto cai sobre todos. ':''}<b>Empate:</b> vence quem poluiu menos; depois, quem teve menos apagões. Se ainda empatar, dividem a vitória.</p>`}
+ ${C.coop?'':`<h4 style="margin-top:26px">Conte seus pontos</h4><div class="fg sc"><div>${coin}<b>15</b><small>moedas</small></div><u>−</u><div>${cloud}<b>${po}</b><small>metade de 9 fichas</small></div><u>−</u><div>${blk}<b>3</b><small>1 apagão × 3</small></div><u>=</u><div class="tot"><svg class="ic" style="visibility:hidden"></svg><b>${15-po-3}</b><small>pontos</small></div></div>
+ <p>Cada 2 Fichas de Poluição tiram 1 ponto, arredondando para baixo. No termômetro, todas contam: quem polui paga só uma parte, e o resto cai sobre todos. <b>Empate:</b> vence quem poluiu menos; depois, quem teve menos apagões. Se ainda empatar, dividem a vitória.</p>`}
  <h4 style="margin-top:26px">Quanta poluição cabe no termômetro</h4>${brs}${ct>=L?'<p>Se ninguém largar o carvão, o termômetro estoura. Alguém precisa ceder, e o grupo pode negociar quem.</p>':''}</section>`;
 
  const q=(i,t,s)=>`<div>${ic(i)}<span><b>${t}</b>${s}</span></div>`;
@@ -1141,7 +1108,7 @@ function rulesHTML(){
  ${q('i-ok','Prometi energia para a próxima rodada. Vale?','Só vale o que é entregue na hora. Promessa não obriga ninguém.')}</div>
  <details><summary>Sobre o jogo neste aparelho</summary><ul><li>Os estados planejam um de cada vez, e tudo fica à vista de todos, como na mesa.</li>${C.tm?'<li>O cronômetro só avisa: quando o tempo acaba, ele fica vermelho e o grupo decide quando seguir.</li>':''}<li>A partida é salva neste navegador a cada ação. Se a página recarregar, o jogo volta de onde parou.</li><li>Jogadores do computador vendem energia por 2 moedas cada e não doam moedas.</li><li>Turma grande: joguem em times de 2 ou 3 alunos por estado.</li><li>Cada painel de estado guarda uma planilha de apuração, com uma linha por rodada.</li></ul></details>
  <details><summary>Fontes para conferir os dados reais</summary><p>Os números do jogo são simplificados para fins didáticos e não reproduzem valores reais do setor elétrico. Os dados reais estão em:</p><ul>
- <li>Participação de cada fonte na matriz elétrica: <a href="https://www.epe.gov.br" target="_blank" rel="noopener">Balanço Energético Nacional (BEN), da EPE</a>.</li><li>Consumo de energia por região${rv>=2?' e quanto ele cresce':''}: Anuário Estatístico de Energia Elétrica, também da EPE.</li><li>Geração por fonte, crise hídrica de 2021 e troca de energia entre regiões: <a href="https://www.ons.org.br" target="_blank" rel="noopener">ONS</a>.</li><li>Preços dos leilões de energia: <a href="https://www.gov.br/aneel" target="_blank" rel="noopener">ANEEL</a> e <a href="https://www.ccee.org.br" target="_blank" rel="noopener">CCEE</a>.</li><li>População por região: <a href="https://www.ibge.gov.br" target="_blank" rel="noopener">Censo 2022, do IBGE</a>.</li><li>Emissões por fonte (o carvão emite cerca do dobro do gás por energia gerada): <a href="https://www.ipcc.ch" target="_blank" rel="noopener">IPCC, Sexto Relatório de Avaliação (AR6)</a>.</li>${C.fundo?'<li>Risco de seca dividido entre as hidrelétricas, parecido com o Fundo Mútuo: Mecanismo de Realocação de Energia (MRE), na CCEE.</li>':''}</ul></details></section>`;
+ <li>Participação de cada fonte na matriz elétrica: <a href="https://www.epe.gov.br" target="_blank" rel="noopener">Balanço Energético Nacional (BEN), da EPE</a>.</li><li>Consumo de energia por região e quanto ele cresce: Anuário Estatístico de Energia Elétrica, também da EPE.</li><li>Geração por fonte, crise hídrica de 2021 e troca de energia entre regiões: <a href="https://www.ons.org.br" target="_blank" rel="noopener">ONS</a>.</li><li>Preços dos leilões de energia: <a href="https://www.gov.br/aneel" target="_blank" rel="noopener">ANEEL</a> e <a href="https://www.ccee.org.br" target="_blank" rel="noopener">CCEE</a>.</li><li>População por região: <a href="https://www.ibge.gov.br" target="_blank" rel="noopener">Censo 2022, do IBGE</a>.</li><li>Emissões por fonte (o carvão emite cerca do dobro do gás por energia gerada): <a href="https://www.ipcc.ch" target="_blank" rel="noopener">IPCC, Sexto Relatório de Avaliação (AR6)</a>.</li>${C.fundo?'<li>Risco de seca dividido entre as hidrelétricas, parecido com o Fundo Mútuo: Mecanismo de Realocação de Energia (MRE), na CCEE.</li>':''}</ul></details></section>`;
 
  const hero=`<svg class="hero" viewBox="0 0 1000 235" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sk1)"/><stop offset="1" style="stop-color:var(--sk2)"/></linearGradient></defs><rect width="1000" height="235" fill="url(#hs)"/><path d="M0 178C120 120 230 140 340 162S560 108 700 152s220-22 300 0v83H0z" style="fill:var(--hl1)"/><path d="M0 200c200-14 360 4 520-2s320-10 480 2v35H0z" style="fill:var(--hl2)"/>${[['hidro',10,92,170],['gas',190,104,160],['carvao',330,84,182],['eolica',500,66,200],['casas',672,98,165],['solar',838,102,155]].map(([t,x,y,w])=>`<use href="#d-${t}" x="${x}" y="${y}" width="${w}" height="${w*.75}"/>`).join('')}</svg>`;
  return hero+obj+mont+rod+usi+eve+fim+duv+bnccHTML();
@@ -1154,7 +1121,7 @@ function rulesNav(){
 }
 function openRules(){
  const C=ctx(),d=$('#rules'),b=$('#rules-b');
- $('#rules-v').innerHTML=`<b>${VN[C.rv]}</b>${C.n} jogadores, ${C.R} rodadas${C.coop?', cooperativo':''}`;
+ $('#rules-v').innerHTML=`<b>Versão 3</b>${C.n} jogadores, ${C.R} rodadas${C.coop?', cooperativo':''}`;
  $('#rules-n').innerHTML=RCH.map(([id,t])=>`<button data-a="rgo" data-v="${id}">${t}</button>`).join('');
  b.innerHTML=rulesHTML();
  try{d.showModal()}catch(e){d.setAttribute('open','')}
@@ -1175,9 +1142,9 @@ const A={
  who(v){const[i,b]=v.split(':');setup.ps[+i].bot=b==='1'},
  draw(){const s=shuffle(SK.slice());setup.ps.forEach((p,i)=>{p.st=s[i]})},
  start(){newGame()},
- again(){if(G)setup.opts.rv=G.opts.rv;newGame()},
+ again(){newGame()},
  resume(){const g=loadSaved();if(g)restore(g)},
- rv(v){setup.opts.rv=[1,2,3].includes(+v)?+v:3},
+ 
  setup(){G=null;ui.tEnd=0;try{localStorage.removeItem(KEY)}catch(e){}},
  plan(){enterPhase(1)},
  buy(t){const p=cur(),c=cost(p,t),r1=G.round===1;if(p.cash<c||(!r1&&p.built))return;
